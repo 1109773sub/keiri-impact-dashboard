@@ -1,65 +1,145 @@
-import Image from "next/image";
+import { KpiCard } from "@/components/kpi-card";
+import { RankingBars } from "@/components/ranking-bars";
+import { RecentRequestsTable } from "@/components/recent-requests-table";
+import { getDashboardData } from "@/lib/dashboard-data";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+function formatNumber(value: number): string {
+  return value.toLocaleString("ja-JP", { maximumFractionDigits: 2 });
+}
+
+function formatDateTime(value: string): string {
+  return new Date(value).toLocaleString("ja-JP", {
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export default async function Home() {
+  const data = await getDashboardData();
+  const measuredRate =
+    data.summary.totalRequests === 0
+      ? 0
+      : Math.round((data.summary.measuredRequests / data.summary.totalRequests) * 100);
+  const aiRate =
+    data.summary.totalRequests === 0
+      ? 0
+      : Math.round((data.summary.aiUtilizationRequests / data.summary.totalRequests) * 100);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-8 md:px-8 md:py-10">
+      <header className="dashboard-entry rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-sm backdrop-blur-sm md:p-8">
+        <p className="text-xs font-semibold tracking-[0.12em] text-teal-700">KEIRI IMPACT DASHBOARD</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+          業務改善 ナレッジダッシュボード
+        </h1>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">
+          経理部門の業務改善事例・使用ツール・AI活用の成果を全員で共有するプラットフォームです。
+          他メンバーのアプローチから着想を得て、自分の改善アイデアにつなげてください。
+        </p>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="flex items-start gap-3 rounded-2xl bg-teal-50/70 px-4 py-3">
+            <span className="mt-0.5 text-lg">💡</span>
+            <div>
+              <p className="text-xs font-semibold text-teal-800">ナレッジ共有</p>
+              <p className="mt-0.5 text-xs text-teal-700 leading-relaxed">
+                改善メソッドや工夫を蓄積し、部門全体の学びに変える
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 rounded-2xl bg-violet-50/70 px-4 py-3">
+            <span className="mt-0.5 text-lg">✦</span>
+            <div>
+              <p className="text-xs font-semibold text-violet-800">AI活用の可視化</p>
+              <p className="mt-0.5 text-xs text-violet-700 leading-relaxed">
+                ChatGPT・Copilot等の活用件数と削減効果を定量的に把握する
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 rounded-2xl bg-amber-50/70 px-4 py-3">
+            <span className="mt-0.5 text-lg">📊</span>
+            <div>
+              <p className="text-xs font-semibold text-amber-800">成果の見える化</p>
+              <p className="mt-0.5 text-xs text-amber-700 leading-relaxed">
+                工数削減・業務負荷の定量データで改善インパクトを共有する
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
+          <span className={`rounded-full px-3 py-1 font-medium ${data.source === "database" ? "bg-teal-100 text-teal-700" : "bg-amber-100 text-amber-700"}`}>
+            {data.source === "database" ? "本番DB接続" : "サンプル表示"}
+          </span>
+          <span className="rounded-full bg-violet-100 px-3 py-1 font-medium text-violet-700">
+            AI活用: {aiRate}%（{formatNumber(data.summary.aiUtilizationRequests)}件）
+          </span>
+          <span className="rounded-full bg-slate-100 px-3 py-1">効果計測済み: {measuredRate}%</span>
+          <span className="rounded-full bg-slate-100 px-3 py-1">更新: {formatDateTime(data.generatedAt)}</span>
+        </div>
+      </header>
+
+      <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <KpiCard
+          tone="mint"
+          title="改善事例数"
+          value={`${formatNumber(data.summary.totalRequests)}件`}
+          caption="社内から寄せられた改善提案の総数"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <KpiCard
+          tone="mint"
+          title="解決済み事例"
+          value={`${formatNumber(data.summary.completedRequests)}件`}
+          caption={`対応中 ${formatNumber(data.summary.inProgressRequests)}件`}
+        />
+        <KpiCard
+          tone="violet"
+          title="AI活用事例"
+          value={`${formatNumber(data.summary.aiUtilizationRequests)}件`}
+          caption={`全体の ${aiRate}% でAIツールを活用`}
+        />
+        <KpiCard
+          tone="amber"
+          title="月次削減時間"
+          value={`${formatNumber(data.summary.totalMonthlySavedHours)}h`}
+          caption={`計測済み事例の平均 ${formatNumber(data.summary.averageMonthlySavedHours)}h/件`}
+        />
+        <KpiCard
+          tone="slate"
+          title="対象業務 月間工数"
+          value={`${formatNumber(data.summary.totalMonthlyWorkHours)}h`}
+          caption="改善前工数×頻度（削減ポテンシャルの基準）"
+        />
+      </section>
+
+      <section className="mt-6 grid gap-4 xl:grid-cols-2">
+        <RankingBars
+          title="改善提案者 活動一覧"
+          description="改善ニーズを提案したメンバーの活動実績です。提案から始まる改善サイクルを把握できます。"
+          unit="件"
+          items={data.requesterRanking}
+          accent="emerald"
+          subLabel="削減時間/月"
+        />
+        <RankingBars
+          title="改善実施者 成果一覧"
+          description="完了タスクを担当したメンバーの実績です。件数と解消した業務工数で貢献を確認できます。"
+          unit="件"
+          items={data.improverRanking}
+          accent="cyan"
+          subLabel="解消した業務工数/月"
+        />
+      </section>
+
+      <section className="mt-6">
+        <RecentRequestsTable items={data.recentRequests} />
+      </section>
     </div>
   );
 }

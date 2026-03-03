@@ -1,0 +1,4 @@
+interface:
+  display_name: "経理ダッシュボードデータ分析"
+  short_description: "keiriスキーマのKPI設計とSQL整理"
+  default_prompt: "keiri.request_intake_accountingを中心に、進捗と効果測定テーブルを突合してダッシュボード用KPIを設計し、必要なSQL・前処理ルール・未整備項目を整理する。"

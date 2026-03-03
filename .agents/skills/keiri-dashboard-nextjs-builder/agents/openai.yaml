@@ -1,0 +1,4 @@
+interface:
+  display_name: "経理ダッシュボード Next.js 実装"
+  short_description: "App RouterでAPI/UIを構築"
+  default_prompt: "経理業務効率化ダッシュボードをNext.jsで実装する。集計ロジック、APIルート、KPIカード、ランキング、一覧テーブルを接続し、レスポンシブで表示する。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "経理ダッシュボード QA/リリース"
+  short_description: "検証観点とリリース前チェック"
+  default_prompt: "経理ダッシュボードのQAを実施し、lint/build、KPI計算、未計測表示、環境設定の観点でリリース可否を判定する。"
