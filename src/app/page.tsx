@@ -1,6 +1,9 @@
 import { KpiCard } from "@/components/kpi-card";
 import { RankingBars } from "@/components/ranking-bars";
 import { RecentRequestsTable } from "@/components/recent-requests-table";
+import { CompletedHighlights } from "@/components/completed-highlights";
+import { SolutionCatalog } from "@/components/solution-catalog";
+import { MonthlyTrend } from "@/components/monthly-trend";
 import { getDashboardData } from "@/lib/dashboard-data";
 
 export const dynamic = "force-dynamic";
@@ -116,6 +119,15 @@ export default async function Home() {
           value={`${formatNumber(data.summary.totalMonthlyWorkHours)}h`}
           caption="改善前工数×頻度（削減ポテンシャルの基準）"
         />
+      </section>
+
+      {/* ① 完了事例ピックアップ */}
+      <CompletedHighlights items={data.recentRequests} />
+
+      {/* ② 解決手法マップ  ④ 月別受付トレンド */}
+      <section className="mt-6 grid gap-4 xl:grid-cols-2">
+        <SolutionCatalog items={data.recentRequests} />
+        <MonthlyTrend items={data.recentRequests} />
       </section>
 
       <section className="mt-6 grid gap-4 xl:grid-cols-2">
