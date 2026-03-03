@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #12212d;
+  --ink: #0f172a;
   --panel: #ffffff;
-  --soft: #f2f8f8;
+  --soft: #f8fafc;
 }
 
 @theme inline {
@@ -20,17 +20,21 @@ body {
   min-height: 100vh;
   color: var(--ink);
   background:
-    radial-gradient(circle at 14% 10%, #ffd8b3 0%, transparent 32%),
-    radial-gradient(circle at 88% 12%, #afe7d4 0%, transparent 30%),
-    radial-gradient(circle at 75% 88%, #cce4ff 0%, transparent 28%),
     repeating-linear-gradient(
       90deg,
-      rgba(15, 23, 42, 0.02) 0,
-      rgba(15, 23, 42, 0.02) 1px,
+      rgba(15, 23, 42, 0.018) 0,
+      rgba(15, 23, 42, 0.018) 1px,
       transparent 1px,
-      transparent 24px
+      transparent 32px
     ),
-    linear-gradient(150deg, #fff8ef 0%, #ecf8f4 52%, #f4f8ff 100%);
+    repeating-linear-gradient(
+      0deg,
+      rgba(15, 23, 42, 0.018) 0,
+      rgba(15, 23, 42, 0.018) 1px,
+      transparent 1px,
+      transparent 32px
+    ),
+    linear-gradient(160deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
   background-attachment: fixed;
 }
 
@@ -41,24 +45,24 @@ h3 {
 }
 
 .dashboard-entry {
-  animation: rise 0.48s ease-out both;
+  animation: rise 0.44s ease-out both;
 }
 
 .dashboard-entry:nth-child(1) { animation-delay: 0ms; }
-.dashboard-entry:nth-child(2) { animation-delay: 60ms; }
-.dashboard-entry:nth-child(3) { animation-delay: 120ms; }
-.dashboard-entry:nth-child(4) { animation-delay: 180ms; }
-.dashboard-entry:nth-child(5) { animation-delay: 240ms; }
-.dashboard-entry:nth-child(6) { animation-delay: 300ms; }
+.dashboard-entry:nth-child(2) { animation-delay: 55ms; }
+.dashboard-entry:nth-child(3) { animation-delay: 110ms; }
+.dashboard-entry:nth-child(4) { animation-delay: 165ms; }
+.dashboard-entry:nth-child(5) { animation-delay: 220ms; }
+.dashboard-entry:nth-child(6) { animation-delay: 275ms; }
 
 ::selection {
-  background: #bce7dc;
+  background: #bfdbfe;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
 
   to {

@@ -205,7 +205,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
           <button
             type="button"
             onClick={() => handleSort("assignee")}
-            className="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-semibold text-cyan-700 hover:bg-cyan-100"
+            className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
           >
             改善実施者でソート {sortKey === "assignee" ? sortIndicator(true, sortDirection) : "↕"}
           </button>
@@ -221,7 +221,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setQuery(event.target.value);
               }}
               placeholder="概要 / 提案者 / ツール / 方針"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-teal-200 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             />
           </label>
           <label className="space-y-1 text-xs text-slate-600">
@@ -232,7 +232,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setPage(1);
                 setStatusFilter(event.target.value as StatusFilter);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-teal-200 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             >
               <option value="all">すべて</option>
               <option value="未対応">未対応</option>
@@ -249,7 +249,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setPage(1);
                 setAssigneeFilter(event.target.value);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-teal-200 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             >
               <option value="all">すべて</option>
               {assigneeOptions.map((a) => (
@@ -341,7 +341,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                   <tr
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
-                    className="cursor-pointer hover:bg-teal-50/60"
+                    className="cursor-pointer hover:bg-blue-50/40"
                   >
                     <td className="px-3 py-2 font-medium text-slate-900">{item.id}</td>
                     <td className="px-3 py-2">{item.date}</td>
@@ -349,7 +349,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                     <td className="max-w-[300px] px-3 py-2">
                       <p className="truncate" title={item.summary}>{item.summary}</p>
                       {item.policy && (
-                        <p className="mt-0.5 truncate text-xs text-teal-600" title={item.policy}>
+                        <p className="mt-0.5 truncate text-xs text-blue-600" title={item.policy}>
                           → {item.policy}
                         </p>
                       )}
@@ -363,7 +363,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                             isAiTool(tool) ? (
                               <span
                                 key={tool}
-                                className="inline-flex items-center gap-0.5 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700"
+                                className="inline-flex items-center gap-0.5 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"
                               >
                                 ✦ {tool}
                               </span>
@@ -393,7 +393,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                         {formatWeight(item.taskWeightScore)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-teal-700">
+                    <td className="px-3 py-2 text-right font-semibold text-blue-700">
                       {formatHours(item.monthlySavedHours)}
                     </td>
                     <td className="px-3 py-2">{item.assignee ?? "-"}</td>

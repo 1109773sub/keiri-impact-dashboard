@@ -53,7 +53,7 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
             月ごとの改善提案受付件数と AI 活用比率の推移です。
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+        <span className="shrink-0 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
           AI活用 {aiRatePct}%
         </span>
       </div>
@@ -85,7 +85,7 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
                 {/* AI活用件数（violet、completedの上に重ねるのではなく、右半分に表示） */}
                 {aiH > 0 && (
                   <div
-                    className="absolute bottom-0 right-0 w-1/2 rounded-br-md bg-violet-400 opacity-80"
+                    className="absolute bottom-0 right-0 w-1/2 rounded-br-md bg-indigo-400 opacity-80"
                     style={{ height: `${aiH}px` }}
                   />
                 )}
@@ -111,7 +111,7 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
           <span className="h-2.5 w-2.5 rounded bg-emerald-400" />完了
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded bg-violet-400 opacity-80" />AI活用
+          <span className="h-2.5 w-2.5 rounded bg-indigo-400 opacity-80" />AI活用
         </span>
       </div>
 
@@ -122,7 +122,7 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
             <p className="text-xs text-slate-400">{stat.label}</p>
             <p className="text-sm font-bold text-slate-800">{stat.total}件</p>
             {stat.aiCount > 0 && (
-              <p className="text-xs text-violet-600">AI {stat.aiCount}件</p>
+              <p className="text-xs text-indigo-600">AI {stat.aiCount}件</p>
             )}
           </div>
         ))}

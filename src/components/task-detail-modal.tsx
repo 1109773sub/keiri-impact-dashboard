@@ -116,7 +116,7 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
                 isAiTool(tool) ? (
                   <span
                     key={tool}
-                    className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700"
+                    className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
                   >
                     ✦ {tool}
                   </span>
@@ -145,8 +145,8 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
           {/* 改善の方針 — 最重要：ナレッジ共有の核 */}
           {item.policy && (
             <Section title="改善の方針">
-              <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4">
-                <p className="whitespace-pre-wrap text-teal-900">{item.policy}</p>
+              <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
               </div>
             </Section>
           )}
@@ -181,9 +181,9 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
                   </div>
                 )}
                 {item.monthlySavedHours !== null && (
-                  <div className="rounded-xl bg-teal-50 p-3 text-center">
-                    <p className="text-xs text-teal-600">削減時間/月</p>
-                    <p className="mt-1 text-lg font-bold text-teal-700">{formatHours(item.monthlySavedHours)}</p>
+                  <div className="rounded-xl bg-blue-50 p-3 text-center">
+                    <p className="text-xs text-blue-600">削減時間/月</p>
+                    <p className="mt-1 text-lg font-bold text-blue-700">{formatHours(item.monthlySavedHours)}</p>
                   </div>
                 )}
               </div>

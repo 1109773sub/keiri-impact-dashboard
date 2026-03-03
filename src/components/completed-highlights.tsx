@@ -50,7 +50,7 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                 key={item.id}
                 type="button"
                 onClick={() => setSelected(item)}
-                className="dashboard-entry group flex w-72 shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-left shadow-sm backdrop-blur-sm transition hover:border-teal-300 hover:shadow-md"
+                className="dashboard-entry group flex w-72 shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-left shadow-sm backdrop-blur-sm transition hover:border-blue-300 hover:shadow-md"
               >
                 {/* ヘッダー */}
                 <div className="flex items-start justify-between gap-2">
@@ -58,7 +58,7 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                     <span className="font-mono text-slate-400">#{item.id}</span>
                     <span>{item.date}</span>
                     {hasAi && (
-                      <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-700">
+                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700">
                         ✦ AI活用
                       </span>
                     )}
@@ -69,16 +69,16 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                 </div>
 
                 {/* タイトル */}
-                <p className="mt-3 text-sm font-bold leading-snug text-slate-900 group-hover:text-teal-800">
+                <p className="mt-3 text-sm font-bold leading-snug text-slate-900 group-hover:text-blue-800">
                   {item.summary}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500">提案: {item.requester}</p>
 
                 {/* 改善の方針（メイン訴求） */}
                 {item.policy ? (
-                  <div className="mt-3 flex-1 rounded-xl border border-teal-200/70 bg-teal-50/60 p-3">
-                    <p className="mb-1 text-xs font-semibold text-teal-700">改善の方針</p>
-                    <p className="line-clamp-3 text-xs leading-relaxed text-teal-900">{item.policy}</p>
+                  <div className="mt-3 flex-1 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3">
+                    <p className="mb-1 text-xs font-semibold text-blue-700">改善の方針</p>
+                    <p className="line-clamp-3 text-xs leading-relaxed text-blue-900">{item.policy}</p>
                   </div>
                 ) : (
                   <div className="mt-3 flex-1 rounded-xl bg-slate-50 p-3">
@@ -93,7 +93,7 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                       isAiTool(tool) ? (
                         <span
                           key={tool}
-                          className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700"
+                          className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"
                         >
                           ✦ {tool}
                         </span>
@@ -113,7 +113,7 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                   <p className="mt-2 text-xs text-slate-500">
                     実施者: <span className="font-medium text-slate-700">{item.assignee}</span>
                     {item.monthlyWorkHours !== null && (
-                      <span className="ml-2 text-teal-600">
+                      <span className="ml-2 text-blue-600">
                         工数 {item.monthlyWorkHours.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}h/月
                       </span>
                     )}
