@@ -28,12 +28,12 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
       <section className="mt-6">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">完了事例ピックアップ</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-lg font-semibold text-zinc-900">完了事例ピックアップ</h2>
+            <p className="mt-0.5 text-xs text-zinc-500">
               解決済みの改善事例です。方針やアプローチを参考にしてください。クリックで詳細を表示。
             </p>
           </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600">
             {completed.length}件 完了
           </span>
         </div>
@@ -50,39 +50,39 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                 key={item.id}
                 type="button"
                 onClick={() => setSelected(item)}
-                className="dashboard-entry group flex w-72 shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-left shadow-sm backdrop-blur-sm transition hover:border-blue-300 hover:shadow-md"
+                className="dashboard-entry group flex w-72 shrink-0 flex-col rounded-2xl border border-zinc-200 bg-white p-5 text-left shadow-sm transition hover:border-zinc-400 hover:shadow-md"
               >
                 {/* ヘッダー */}
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                    <span className="font-mono text-slate-400">#{item.id}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+                    <span className="font-mono">{item.id}</span>
                     <span>{item.date}</span>
                     {hasAi && (
-                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-700">
+                      <span className="rounded-full bg-zinc-900 px-2 py-0.5 font-semibold text-white">
                         ✦ AI活用
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                  <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600">
                     完了
                   </span>
                 </div>
 
                 {/* タイトル */}
-                <p className="mt-3 text-sm font-bold leading-snug text-slate-900 group-hover:text-blue-800">
+                <p className="mt-3 text-sm font-bold leading-snug text-zinc-900 group-hover:text-zinc-600">
                   {item.summary}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">提案: {item.requester}</p>
+                <p className="mt-0.5 text-xs text-zinc-400">提案: {item.requester}</p>
 
                 {/* 改善の方針（メイン訴求） */}
                 {item.policy ? (
-                  <div className="mt-3 flex-1 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3">
-                    <p className="mb-1 text-xs font-semibold text-blue-700">改善の方針</p>
-                    <p className="line-clamp-3 text-xs leading-relaxed text-blue-900">{item.policy}</p>
+                  <div className="mt-3 flex-1 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                    <p className="mb-1 text-xs font-semibold text-zinc-500">改善の方針</p>
+                    <p className="line-clamp-3 text-xs leading-relaxed text-zinc-700">{item.policy}</p>
                   </div>
                 ) : (
-                  <div className="mt-3 flex-1 rounded-xl bg-slate-50 p-3">
-                    <p className="text-xs text-slate-400">方針未記入</p>
+                  <div className="mt-3 flex-1 rounded-xl bg-zinc-50 p-3">
+                    <p className="text-xs text-zinc-400">方針未記入</p>
                   </div>
                 )}
 
@@ -93,27 +93,27 @@ export function CompletedHighlights({ items }: CompletedHighlightsProps) {
                       isAiTool(tool) ? (
                         <span
                           key={tool}
-                          className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"
+                          className="rounded-full bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-white"
                         >
                           ✦ {tool}
                         </span>
                       ) : (
-                        <span key={tool} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                        <span key={tool} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
                           {tool}
                         </span>
                       ),
                     )}
                   </div>
                   {categories.length > 0 && (
-                    <span className="text-xs text-slate-400">{categories[0]}{categories.length > 1 ? ` +${categories.length - 1}` : ""}</span>
+                    <span className="text-xs text-zinc-400">{categories[0]}{categories.length > 1 ? ` +${categories.length - 1}` : ""}</span>
                   )}
                 </div>
 
                 {item.assignee && (
-                  <p className="mt-2 text-xs text-slate-500">
-                    実施者: <span className="font-medium text-slate-700">{item.assignee}</span>
+                  <p className="mt-2 text-xs text-zinc-500">
+                    実施者: <span className="font-medium text-zinc-700">{item.assignee}</span>
                     {item.monthlyWorkHours !== null && (
-                      <span className="ml-2 text-blue-600">
+                      <span className="ml-2 text-zinc-600">
                         工数 {item.monthlyWorkHours.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}h/月
                       </span>
                     )}

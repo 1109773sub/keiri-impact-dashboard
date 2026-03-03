@@ -45,15 +45,15 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
   const aiRatePct = totalAll > 0 ? Math.round((totalAi / totalAll) * 100) : 0;
 
   return (
-    <section className="dashboard-entry rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm">
+    <section className="dashboard-entry rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">月別受付トレンド</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="text-base font-semibold text-zinc-900">月別受付トレンド</h2>
+          <p className="mt-0.5 text-xs text-zinc-500">
             月ごとの改善提案受付件数と AI 活用比率の推移です。
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+        <span className="shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600">
           AI活用 {aiRatePct}%
         </span>
       </div>
@@ -68,61 +68,61 @@ export function MonthlyTrend({ items }: { items: RequestItem[] }) {
           return (
             <div key={stat.month} className="group flex flex-1 flex-col items-center gap-1">
               {/* 件数ラベル */}
-              <span className="text-xs font-semibold text-slate-600">{stat.total}</span>
+              <span className="text-xs font-semibold text-zinc-600">{stat.total}</span>
 
               {/* バー本体 */}
               <div
-                className="relative w-full rounded-t-md bg-slate-200"
+                className="relative w-full rounded-t-md bg-zinc-200"
                 style={{ height: `${totalH}px` }}
               >
-                {/* 完了件数（emerald） */}
+                {/* 完了件数（zinc-900 = 黒） */}
                 {completedH > 0 && (
                   <div
-                    className="absolute bottom-0 left-0 w-full rounded-b-md bg-emerald-400"
+                    className="absolute bottom-0 left-0 w-full rounded-b-md bg-zinc-800"
                     style={{ height: `${completedH}px` }}
                   />
                 )}
-                {/* AI活用件数（violet、completedの上に重ねるのではなく、右半分に表示） */}
+                {/* AI活用件数（zinc-500、右半分） */}
                 {aiH > 0 && (
                   <div
-                    className="absolute bottom-0 right-0 w-1/2 rounded-br-md bg-indigo-400 opacity-80"
+                    className="absolute bottom-0 right-0 w-1/2 rounded-br-md bg-zinc-500 opacity-80"
                     style={{ height: `${aiH}px` }}
                   />
                 )}
                 {/* ホバーで詳細 */}
-                <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-800 px-2 py-1 text-xs text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-zinc-900 px-2 py-1 text-xs text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
                   計{stat.total}件 / AI{stat.aiCount}件 / 完了{stat.completed}件
                 </div>
               </div>
 
               {/* 月ラベル */}
-              <span className="text-xs text-slate-500">{stat.label}</span>
+              <span className="text-xs text-zinc-400">{stat.label}</span>
             </div>
           );
         })}
       </div>
 
       {/* 凡例 */}
-      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-zinc-400">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded bg-slate-200" />受付総数
+          <span className="h-2.5 w-2.5 rounded bg-zinc-200" />受付総数
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded bg-emerald-400" />完了
+          <span className="h-2.5 w-2.5 rounded bg-zinc-800" />完了
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded bg-indigo-400 opacity-80" />AI活用
+          <span className="h-2.5 w-2.5 rounded bg-zinc-500 opacity-80" />AI活用
         </span>
       </div>
 
       {/* 月別小サマリ */}
-      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-zinc-100 pt-4 sm:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.month} className="text-center">
-            <p className="text-xs text-slate-400">{stat.label}</p>
-            <p className="text-sm font-bold text-slate-800">{stat.total}件</p>
+            <p className="text-xs text-zinc-400">{stat.label}</p>
+            <p className="text-sm font-bold text-zinc-900">{stat.total}件</p>
             {stat.aiCount > 0 && (
-              <p className="text-xs text-indigo-600">AI {stat.aiCount}件</p>
+              <p className="text-xs text-zinc-500">AI {stat.aiCount}件</p>
             )}
           </div>
         ))}

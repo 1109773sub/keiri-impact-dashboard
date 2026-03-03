@@ -17,13 +17,13 @@ function isAiTool(tool: string): boolean {
 function statusClass(status: RequestStatus): string {
   switch (status) {
     case "完了":
-      return "bg-emerald-100 text-emerald-700";
+      return "bg-zinc-900 text-white";
     case "対応中":
-      return "bg-orange-100 text-orange-700";
+      return "bg-zinc-200 text-zinc-700";
     case "保留":
-      return "bg-slate-200 text-slate-700";
+      return "bg-zinc-100 text-zinc-500";
     default:
-      return "bg-slate-100 text-slate-600";
+      return "bg-zinc-100 text-zinc-400";
   }
 }
 
@@ -35,8 +35,8 @@ function formatHours(value: number | null): string {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-400">{title}</h3>
-      <div className="text-sm leading-relaxed text-slate-700">{children}</div>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-400">{title}</h3>
+      <div className="text-sm leading-relaxed text-zinc-700">{children}</div>
     </div>
   );
 }
@@ -63,7 +63,7 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
   return (
     // 背景オーバーレイ
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       {/* モーダル本体 — クリックが背面に伝わらないよう stopPropagation */}
@@ -72,27 +72,27 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* ヘッダー */}
-        <div className="sticky top-0 z-10 border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 border-b border-zinc-100 bg-white/95 px-6 py-4 backdrop-blur-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                 <span className="font-mono">#{item.id}</span>
                 <span>{item.date}</span>
                 <span className={`rounded-full px-2 py-0.5 font-semibold ${statusClass(item.status)}`}>
                   {item.status}
                 </span>
                 {item.priority && (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-700">
+                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-semibold text-zinc-600">
                     優先度: {item.priority}
                   </span>
                 )}
               </div>
-              <h2 className="mt-2 text-base font-bold leading-snug text-slate-900">{item.summary}</h2>
-              <p className="mt-1 text-xs text-slate-500">
-                提案者: <span className="font-medium text-slate-700">{item.requester}</span>
+              <h2 className="mt-2 text-base font-bold leading-snug text-zinc-900">{item.summary}</h2>
+              <p className="mt-1 text-xs text-zinc-400">
+                提案者: <span className="font-medium text-zinc-700">{item.requester}</span>
                 {item.assignee && (
                   <>
-                    　改善実施者: <span className="font-medium text-slate-700">{item.assignee}</span>
+                    　改善実施者: <span className="font-medium text-zinc-700">{item.assignee}</span>
                   </>
                 )}
               </p>
@@ -100,7 +100,7 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="shrink-0 rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
               aria-label="閉じる"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -116,12 +116,12 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
                 isAiTool(tool) ? (
                   <span
                     key={tool}
-                    className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
+                    className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-0.5 text-xs font-semibold text-white"
                   >
                     ✦ {tool}
                   </span>
                 ) : (
-                  <span key={tool} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">
+                  <span key={tool} className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs text-zinc-600">
                     {tool}
                   </span>
                 ),
@@ -137,7 +137,7 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
             <Section title="依頼の背景・内容">
               <p className="whitespace-pre-wrap">{item.detail}</p>
               {item.remarks && (
-                <p className="mt-2 whitespace-pre-wrap text-slate-500">{item.remarks}</p>
+                <p className="mt-2 whitespace-pre-wrap text-zinc-400">{item.remarks}</p>
               )}
             </Section>
           )}
@@ -145,8 +145,8 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
           {/* 改善の方針 — 最重要：ナレッジ共有の核 */}
           {item.policy && (
             <Section title="改善の方針">
-              <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
-                <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                <p className="whitespace-pre-wrap text-zinc-800">{item.policy}</p>
               </div>
             </Section>
           )}
@@ -156,7 +156,7 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
             <Section title="機能分類">
               <div className="flex flex-wrap gap-1.5">
                 {categories.map((cat) => (
-                  <span key={cat} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  <span key={cat} className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">
                     {cat}
                   </span>
                 ))}
@@ -169,26 +169,26 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
             <Section title="工数・実績">
               <div className="grid grid-cols-3 gap-3">
                 {item.monthlyWorkHours !== null && (
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <p className="text-xs text-slate-500">改善前工数/月</p>
-                    <p className="mt-1 text-lg font-bold text-slate-800">{formatHours(item.monthlyWorkHours)}</p>
+                  <div className="rounded-xl bg-zinc-50 p-3 text-center">
+                    <p className="text-xs text-zinc-400">改善前工数/月</p>
+                    <p className="mt-1 text-lg font-bold text-zinc-900">{formatHours(item.monthlyWorkHours)}</p>
                   </div>
                 )}
                 {item.estimatedHours && (
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <p className="text-xs text-slate-500">見込み実装工数</p>
-                    <p className="mt-1 text-lg font-bold text-slate-800">{item.estimatedHours}</p>
+                  <div className="rounded-xl bg-zinc-50 p-3 text-center">
+                    <p className="text-xs text-zinc-400">見込み実装工数</p>
+                    <p className="mt-1 text-lg font-bold text-zinc-900">{item.estimatedHours}</p>
                   </div>
                 )}
                 {item.monthlySavedHours !== null && (
-                  <div className="rounded-xl bg-blue-50 p-3 text-center">
-                    <p className="text-xs text-blue-600">削減時間/月</p>
-                    <p className="mt-1 text-lg font-bold text-blue-700">{formatHours(item.monthlySavedHours)}</p>
+                  <div className="rounded-xl bg-zinc-900 p-3 text-center">
+                    <p className="text-xs text-zinc-400">削減時間/月</p>
+                    <p className="mt-1 text-lg font-bold text-white">{formatHours(item.monthlySavedHours)}</p>
                   </div>
                 )}
               </div>
               {item.monthlyCount > 1 && (
-                <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
+                <p className="mt-2 text-xs text-zinc-400">月間発生回数: {item.monthlyCount}回</p>
               )}
             </Section>
           )}
@@ -196,14 +196,14 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
           {/* 進捗ログ */}
           {item.progressNote && (
             <Section title="進捗ログ">
-              <p className="whitespace-pre-wrap text-slate-600">{item.progressNote}</p>
+              <p className="whitespace-pre-wrap text-zinc-600">{item.progressNote}</p>
             </Section>
           )}
 
           {/* メモ */}
           {item.memo && (
             <Section title="メモ">
-              <p className="whitespace-pre-wrap text-slate-600">{item.memo}</p>
+              <p className="whitespace-pre-wrap text-zinc-600">{item.memo}</p>
             </Section>
           )}
         </div>
