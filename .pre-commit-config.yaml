@@ -4,3 +4,4 @@ repos:
   hooks:
   - id: gitleaks-system
     pass_filenames: false
+    args: ["--staged", "--pre-commit"]
