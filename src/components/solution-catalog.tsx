@@ -42,22 +42,22 @@ export function SolutionCatalog({ items }: { items: RequestItem[] }) {
   const maxTotal = Math.max(...stats.map((s) => s.completed + s.inProgress + s.pending));
 
   return (
-    <section className="dashboard-entry rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-zinc-900">解決手法マップ</h2>
-      <p className="mt-0.5 text-xs text-zinc-500">
+    <section className="dashboard-entry rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm">
+      <h2 className="text-lg font-semibold text-slate-900">解決手法マップ</h2>
+      <p className="mt-0.5 text-xs text-slate-500">
         機能分類ごとの改善状況です。完了率が高い領域ほどノウハウが蓄積されています。
       </p>
 
       {/* 凡例 */}
-      <div className="mt-3 flex flex-wrap gap-3 text-xs text-zinc-400">
+      <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-zinc-900" />完了
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />完了
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-zinc-500" />対応中
+          <span className="h-2.5 w-2.5 rounded-full bg-orange-400" />対応中
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />未対応
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />未対応
         </span>
       </div>
 
@@ -71,31 +71,31 @@ export function SolutionCatalog({ items }: { items: RequestItem[] }) {
           return (
             <div key={stat.name}>
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="font-medium text-zinc-700">{stat.name}</span>
-                <div className="flex shrink-0 gap-2 text-xs text-zinc-400">
+                <span className="font-medium text-slate-700">{stat.name}</span>
+                <div className="flex shrink-0 gap-2 text-xs text-slate-500">
                   {stat.completed > 0 && (
-                    <span className="font-semibold text-zinc-900">完了 {stat.completed}</span>
+                    <span className="font-semibold text-emerald-600">完了 {stat.completed}</span>
                   )}
                   {stat.inProgress > 0 && (
-                    <span className="font-semibold text-zinc-500">対応中 {stat.inProgress}</span>
+                    <span className="font-semibold text-orange-500">対応中 {stat.inProgress}</span>
                   )}
                   {stat.pending > 0 && (
-                    <span>未 {stat.pending}</span>
+                    <span className="text-slate-400">未 {stat.pending}</span>
                   )}
                 </div>
               </div>
               {/* 件数に比例した幅 + ステータス内訳の色 */}
-              <div className="mt-1 h-2.5 rounded-full bg-zinc-100" style={{ width: `${Math.max(barWidthPct, 12)}%` }}>
+              <div className="mt-1 h-2.5 rounded-full bg-slate-100" style={{ width: `${Math.max(barWidthPct, 12)}%` }}>
                 <div className="flex h-full overflow-hidden rounded-full">
                   <div
-                    className="bg-zinc-900 transition-all"
+                    className="bg-emerald-500 transition-all"
                     style={{ width: `${completedPct}%` }}
                   />
                   <div
-                    className="bg-zinc-500 transition-all"
+                    className="bg-orange-400 transition-all"
                     style={{ width: `${inProgressPct}%` }}
                   />
-                  <div className="flex-1 bg-zinc-200" />
+                  <div className="flex-1 bg-slate-200" />
                 </div>
               </div>
             </div>

@@ -16,7 +16,7 @@ const notoSerifJp = Noto_Serif_JP({
 
 export const metadata: Metadata = {
   title: "Keiri Impact Dashboard",
-  description: "経理業務効率化の依頼・進捗・工数削減を可視化するダッシュボード",
+  description: "経理業務効率化の依頼・進捗・時間削減を可視化するダッシュボード",
 };
 
 export default function RootLayout({

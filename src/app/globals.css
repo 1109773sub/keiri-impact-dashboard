@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #09090b;
+  --ink: #0f172a;
   --panel: #ffffff;
-  --soft: #fafafa;
+  --soft: #f8fafc;
 }
 
 @theme inline {
@@ -22,19 +22,19 @@ body {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.03) 0,
-      rgba(0, 0, 0, 0.03) 1px,
+      rgba(15, 23, 42, 0.018) 0,
+      rgba(15, 23, 42, 0.018) 1px,
       transparent 1px,
-      transparent 40px
+      transparent 32px
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.03) 0,
-      rgba(0, 0, 0, 0.03) 1px,
+      rgba(15, 23, 42, 0.018) 0,
+      rgba(15, 23, 42, 0.018) 1px,
       transparent 1px,
-      transparent 40px
+      transparent 32px
     ),
-    #fafafa;
+    linear-gradient(160deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
   background-attachment: fixed;
 }
 
@@ -56,7 +56,7 @@ h3 {
 .dashboard-entry:nth-child(6) { animation-delay: 275ms; }
 
 ::selection {
-  background: #d4d4d8;
+  background: #bfdbfe;
 }
 
 @keyframes rise {

@@ -26,9 +26,11 @@
 - `qa-release`: テスト、リリース観点、運用手順の整備
 
 ## Skills
-- 共通スキルは `.agents/skills` のシンボリックリンク経由で参照する。
+- スキルファイルは `.agents/skills/<skill-name>/SKILL.md` に格納されている。
+- **作業開始時に、自分の役割に関連するSKILL.mdを必ず読んでから作業を始める。**
+- 関連スキルが不明な場合は `Glob` で `.agents/skills/*/SKILL.md` を探索して判断する。
 - このリポジトリ固有スキル:
-  - `keiri-dashboard-orchestrator`
-  - `keiri-dashboard-data-analyst`
-  - `keiri-dashboard-nextjs-builder`
-  - `keiri-dashboard-qa-release`
+  - `keiri-dashboard-orchestrator` — 要件整理・タスク分割・エージェント振り分け
+  - `keiri-dashboard-data-analyst` — DBテーブル調査・KPI設計・SQL集計
+  - `keiri-dashboard-nextjs-builder` — Next.js画面/API実装
+  - `keiri-dashboard-qa-release` — lint/build・リリース前品質確認

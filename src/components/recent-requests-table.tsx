@@ -68,13 +68,13 @@ function formatWeight(value: number | null): string {
 function statusClass(status: RequestStatus): string {
   switch (status) {
     case "完了":
-      return "bg-zinc-900 text-white";
+      return "bg-emerald-100 text-emerald-700";
     case "対応中":
-      return "bg-zinc-200 text-zinc-700";
+      return "bg-orange-100 text-orange-700";
     case "保留":
-      return "bg-zinc-100 text-zinc-500";
+      return "bg-slate-200 text-slate-700";
     default:
-      return "bg-zinc-100 text-zinc-400";
+      return "bg-slate-100 text-slate-600";
   }
 }
 
@@ -194,25 +194,25 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
 
   return (
     <>
-      <section className="dashboard-entry rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+      <section className="dashboard-entry rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-900">業務改善事例 一覧</h2>
-            <p className="text-xs text-zinc-500">
+            <h2 className="text-lg font-semibold text-slate-900">業務改善事例 一覧</h2>
+            <p className="text-xs text-slate-500">
               行をクリックすると改善方針や詳細を確認できます。他メンバーのアプローチを参考にしてください。
             </p>
           </div>
           <button
             type="button"
             onClick={() => handleSort("assignee")}
-            className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+            className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
           >
             改善実施者でソート {sortKey === "assignee" ? sortIndicator(true, sortDirection) : "↕"}
           </button>
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <label className="space-y-1 text-xs text-zinc-600">
+          <label className="space-y-1 text-xs text-slate-600">
             キーワード検索
             <input
               value={query}
@@ -221,10 +221,10 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setQuery(event.target.value);
               }}
               placeholder="概要 / 提案者 / ツール / 方針"
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none ring-zinc-300 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             />
           </label>
-          <label className="space-y-1 text-xs text-zinc-600">
+          <label className="space-y-1 text-xs text-slate-600">
             進捗状況
             <select
               value={statusFilter}
@@ -232,7 +232,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setPage(1);
                 setStatusFilter(event.target.value as StatusFilter);
               }}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none ring-zinc-300 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             >
               <option value="all">すべて</option>
               <option value="未対応">未対応</option>
@@ -241,7 +241,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
               <option value="保留">保留</option>
             </select>
           </label>
-          <label className="space-y-1 text-xs text-zinc-600">
+          <label className="space-y-1 text-xs text-slate-600">
             改善実施者
             <select
               value={assigneeFilter}
@@ -249,7 +249,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 setPage(1);
                 setAssigneeFilter(event.target.value);
               }}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none ring-zinc-300 transition focus:ring-2"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2"
             >
               <option value="all">すべて</option>
               {assigneeOptions.map((a) => (
@@ -261,7 +261,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
           </label>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <p>
             全{items.length.toLocaleString("ja-JP")}件中 {filteredAndSortedItems.length.toLocaleString("ja-JP")}件を表示
           </p>
@@ -273,9 +273,9 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
         </div>
 
         <div className="mt-3 overflow-x-auto">
-          <table className="min-w-[1380px] divide-y divide-zinc-200 text-sm">
+          <table className="min-w-[1380px] divide-y divide-slate-200 text-sm">
             <thead>
-              <tr className="bg-zinc-50 text-left text-xs uppercase tracking-wider text-zinc-400">
+              <tr className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
                 <th className="px-3 py-2">
                   <button type="button" onClick={() => handleSort("id")} className="font-semibold">
                     ID {sortIndicator(sortKey === "id", sortDirection)}
@@ -309,7 +309,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 </th>
                 <th className="px-3 py-2 text-right">
                   <button type="button" onClick={() => handleSort("monthlyWorkHours")} className="font-semibold">
-                    改善前工数/月 {sortIndicator(sortKey === "monthlyWorkHours", sortDirection)}
+                    改善前の時間/月 {sortIndicator(sortKey === "monthlyWorkHours", sortDirection)}
                   </button>
                 </th>
                 <th className="px-3 py-2 text-right">
@@ -329,10 +329,10 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 text-zinc-700">
+            <tbody className="divide-y divide-slate-100 text-slate-700">
               {pageItems.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-3 py-8 text-center text-sm text-zinc-400">
+                  <td colSpan={11} className="px-3 py-8 text-center text-sm text-slate-500">
                     条件に一致する事例がありません。
                   </td>
                 </tr>
@@ -341,15 +341,15 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                   <tr
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
-                    className="cursor-pointer hover:bg-zinc-50"
+                    className="cursor-pointer hover:bg-blue-50/40"
                   >
-                    <td className="px-3 py-2 font-medium text-zinc-900">{item.id}</td>
+                    <td className="px-3 py-2 font-medium text-slate-900">{item.id}</td>
                     <td className="px-3 py-2">{item.date}</td>
                     <td className="px-3 py-2">{item.requester}</td>
                     <td className="max-w-[300px] px-3 py-2">
                       <p className="truncate" title={item.summary}>{item.summary}</p>
                       {item.policy && (
-                        <p className="mt-0.5 truncate text-xs text-zinc-400" title={item.policy}>
+                        <p className="mt-0.5 truncate text-xs text-blue-600" title={item.policy}>
                           → {item.policy}
                         </p>
                       )}
@@ -357,18 +357,18 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                     <td className="px-3 py-2">
                       <div className="flex flex-wrap gap-1">
                         {item.tools.length === 0 ? (
-                          <span className="text-xs text-zinc-300">-</span>
+                          <span className="text-xs text-slate-400">-</span>
                         ) : (
                           item.tools.map((tool) =>
                             isAiTool(tool) ? (
                               <span
                                 key={tool}
-                                className="inline-flex items-center gap-0.5 rounded-full bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-white"
+                                className="inline-flex items-center gap-0.5 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"
                               >
                                 ✦ {tool}
                               </span>
                             ) : (
-                              <span key={tool} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
+                              <span key={tool} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                                 {tool}
                               </span>
                             ),
@@ -381,19 +381,19 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                         <span className={`rounded-full px-2 py-1 text-xs font-semibold ${statusClass(item.status)}`}>
                           {item.status}
                         </span>
-                        <span className="text-xs text-zinc-400">{item.progressRate ?? 0}%</span>
+                        <span className="text-xs text-slate-500">{item.progressRate ?? 0}%</span>
                       </div>
                     </td>
                     <td className="px-3 py-2 text-right">{formatCount(item.monthlyCount)}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-zinc-900">
+                    <td className="px-3 py-2 text-right font-semibold text-slate-800">
                       {formatHours(item.monthlyWorkHours)}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <span className="inline-flex min-w-[44px] justify-end rounded-full bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-700">
+                      <span className="inline-flex min-w-[44px] justify-end rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
                         {formatWeight(item.taskWeightScore)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-zinc-900">
+                    <td className="px-3 py-2 text-right font-semibold text-blue-700">
                       {formatHours(item.monthlySavedHours)}
                     </td>
                     <td className="px-3 py-2">{item.assignee ?? "-"}</td>
@@ -409,18 +409,18 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
             type="button"
             onClick={() => setPage((previous) => Math.max(previous - 1, 1))}
             disabled={currentPage <= 1}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
             前へ
           </button>
-          <span className="rounded-lg bg-zinc-100 px-3 py-1.5 text-xs text-zinc-500">
+          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs text-slate-600">
             {currentPage} / {totalPages}
           </span>
           <button
             type="button"
             onClick={() => setPage((previous) => Math.min(previous + 1, totalPages))}
             disabled={currentPage >= totalPages}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
             次へ
           </button>
