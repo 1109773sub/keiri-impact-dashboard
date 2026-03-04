@@ -471,7 +471,39 @@ function buildDashboardData(requests: RequestItem[], sourceMessage: string): Das
   };
 }
 
+async function getDashboardDataViaLambda(): Promise<DashboardData | null> {
+  const functionName = process.env.KEIRI_DATA_LAMBDA_ARN || process.env.KEIRI_DATA_LAMBDA_NAME;
+  if (!functionName) return null;
+
+  try {
+    const region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || "ap-northeast-1";
+    const dynamicImport = new Function("m", "return import(m)") as (m: string) => Promise<unknown>;
+    const lambdaMod = (await dynamicImport("@aws-sdk/client-lambda")) as {
+      LambdaClient: new (cfg: { region: string }) => { send: (cmd: unknown) => Promise<{ Payload?: Uint8Array; FunctionError?: string }> };
+      InvokeCommand: new (cfg: { FunctionName: string; InvocationType: string }) => unknown;
+    };
+    const client = new lambdaMod.LambdaClient({ region });
+    const cmd = new lambdaMod.InvokeCommand({ FunctionName: functionName, InvocationType: "RequestResponse" });
+    const res = await client.send(cmd);
+
+    if (res.FunctionError) {
+      throw new Error(`Lambda error: ${res.FunctionError}`);
+    }
+
+    const body = res.Payload ? JSON.parse(Buffer.from(res.Payload).toString()) : null;
+    if (!body || body.statusCode !== 200) return null;
+    return JSON.parse(body.body) as DashboardData;
+  } catch (error) {
+    console.error("getDashboardDataViaLambda failed", error);
+    return null;
+  }
+}
+
 export async function getDashboardData(): Promise<DashboardData> {
+  // VPC内Lambda経由でデータ取得（Amplify SSR LambdaからはMySQL VPCに直接到達できないため）
+  const lambdaData = await getDashboardDataViaLambda();
+  if (lambdaData) return lambdaData;
+
   try {
     const pool = await getPool();
     if (!pool) {
