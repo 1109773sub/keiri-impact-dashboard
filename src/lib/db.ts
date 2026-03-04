@@ -116,7 +116,10 @@ function parseMysqlHaap(raw?: string): DbConfig | null {
 }
 
 async function readSsmConfig(): Promise<DbConfig | null> {
-  if (env("USE_SSM").toLowerCase() !== "true") {
+  const useSSM = env("USE_SSM").toLowerCase();
+  // Amplify SSRのLambdaランタイムでは環境変数が渡らないため、Lambda環境を検出して自動的にSSMを使う
+  const isLambdaRuntime = Boolean(env("AWS_LAMBDA_FUNCTION_NAME") || env("LAMBDA_TASK_ROOT"));
+  if (useSSM !== "true" && !isLambdaRuntime) {
     return null;
   }
 
