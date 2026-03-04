@@ -472,7 +472,11 @@ function buildDashboardData(requests: RequestItem[], sourceMessage: string): Das
 }
 
 async function getDashboardDataViaLambda(): Promise<DashboardData | null> {
-  const functionName = process.env.KEIRI_DATA_LAMBDA_ARN || process.env.KEIRI_DATA_LAMBDA_NAME;
+  // Amplify SSRランタイムには環境変数が届かないためARNをデフォルト値として持つ
+  const functionName =
+    process.env.KEIRI_DATA_LAMBDA_ARN ||
+    process.env.KEIRI_DATA_LAMBDA_NAME ||
+    "arn:aws:lambda:ap-northeast-1:669894032956:function:keiri_dashboard_data";
   if (!functionName) return null;
 
   try {
