@@ -1,5 +1,5 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
-import { getFetchLimit, getImpactTableName, getPool, getSchemaName } from "@/lib/db";
+import { getDbConfigSource, getFetchLimit, getImpactTableName, getPool, getSchemaName } from "@/lib/db";
 import { getSampleDashboardData } from "@/lib/sample-data";
 import type { DashboardData, RequestItem, RequestStatus } from "@/types/dashboard";
 
@@ -189,7 +189,7 @@ function normalizeStatus(
   return "未対応";
 }
 
-function normalizeProgressRate(status: RequestStatus, completedDate: string | null): number {
+function normalizeProgressRate(status: RequestStatus): number {
   if (status === "完了") return 100;
   if (status === "対応中") {
     // 完了日（予定）が設定されていれば進行中として50%
@@ -345,7 +345,7 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
   const completedDate = textValue(row["完了日"]);
   const startDate = textValue(row["開始日"]);
   const status = normalizeStatus(progressText, completedDate, startDate);
-  const progressRate = normalizeProgressRate(status, completedDate);
+  const progressRate = normalizeProgressRate(status);
 
   const rawAssignee = sanitizeAssignee(textValue(row["担当者"]));
   const improvementOwner = impact?.updatedBy ?? (status === "完了" ? rawAssignee : null);
@@ -472,14 +472,15 @@ function buildDashboardData(requests: RequestItem[], sourceMessage: string): Das
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
-  const pool = getPool();
-  if (!pool) {
-    return getSampleDashboardData(
-      "DB接続情報が未設定のためサンプル表示です。.env.local に接続先を設定してください。",
-    );
-  }
-
   try {
+    const pool = await getPool();
+    if (!pool) {
+      const source = getDbConfigSource();
+      return getSampleDashboardData(
+        `DB接続情報が未設定のためサンプル表示です。DB_* もしくは USE_SSM=true + SSM_PARAM_NAME（既定: /amplify/mysql_haap）を設定してください。(config source: ${source})`,
+      );
+    }
+
     const schema = getSchemaName();
 
     if (!(await tableExists(pool, schema, PROGRESS_TABLE))) {

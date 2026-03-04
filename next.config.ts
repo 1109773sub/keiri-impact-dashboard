@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["mysql2", "@aws-sdk/client-ssm"],
 };
 
 export default nextConfig;

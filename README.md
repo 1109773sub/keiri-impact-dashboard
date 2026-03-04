@@ -33,6 +33,7 @@ npm run dev
 `.env.local` に以下を設定します。
 
 ```env
+# Option A: 直接指定
 DB_HOST=
 DB_PORT=3306
 DB_USER=
@@ -41,7 +42,18 @@ DB_NAME=keiri
 DB_SCHEMA=keiri
 DB_IMPACT_TABLE=request_impact_accounting
 DASHBOARD_FETCH_LIMIT=300
+
+# Option B: SSMパラメータ経由（Amplify想定）
+USE_SSM=true
+SSM_PARAM_NAME=/amplify/mysql_haap
+AWS_REGION=ap-northeast-1
+
+# Optional fallback (JSON/DSN)
+# MYSQL_HAAP={"host":"...","user":"...","password":"...","database":"keiri","port":3306,"schema":"keiri"}
 ```
+
+`USE_SSM=true` の場合、`SSM_PARAM_NAME`（既定 `/amplify/mysql_haap`）から  
+`{host,user,password,database[,port,schema]}` 形式のJSONを取得して接続します。
 
 ## 5. 開発コマンド
 ```bash
