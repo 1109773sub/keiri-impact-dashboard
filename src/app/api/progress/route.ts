@@ -2,24 +2,33 @@ import { NextRequest, NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
 import { getPool, getSchemaName } from "@/lib/db";
 
-const PROGRESS_TABLE = "request_progress";
+const PROGRESS_TABLE = "request_progress_accounting";
 const INTAKE_TABLE = "request_intake_accounting";
 
-// 更新を許可するフィールドのホワイトリスト
-const ALLOWED_FIELDS = [
-  "担当者",
-  "進捗状況",
-  "優先順位",
-  "開始日",
-  "完了日",
-  "見込み所要時間",
-  "方針",
-  "機能分類",
-  "リソース",
-  "メモ",
-] as const;
+// フォームフィールド名 → DBカラム名 のマッピング（文字列フィールド）
+const STRING_FIELD_MAP: Record<string, string> = {
+  担当者: "対応者",
+  進捗状況: "対応状況",
+  優先順位: "優先度",
+  開始日: "対応開始日",
+  見込み所要時間: "見込み所要時間",
+  方針: "方針",
+  機能分類: "機能分類",
+  リソース: "リソース",
+  メモ: "メモ",
+};
 
-type AllowedField = (typeof ALLOWED_FIELDS)[number];
+// DATE型フィールド（空文字はnullに変換）
+const DATE_FIELD_MAP: Record<string, string> = {
+  完了日: "完了日",
+};
+
+// 数値フィールド（parseFloat、NaN はnull）
+const NUMERIC_FIELD_MAP: Record<string, string> = {
+  before_hours: "before_hours",
+  after_hours: "after_hours",
+  monthly_count: "monthly_count",
+};
 
 export async function POST(request: NextRequest) {
   const pool = await getPool();
@@ -38,17 +47,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "リクエストボディが不正です" }, { status: 400 });
   }
 
-  const id = (body as Record<string, unknown>).id;
+  const bodyObj = body as Record<string, unknown>;
+  const id = bodyObj.id;
   if (typeof id !== "number" || !Number.isInteger(id) || id <= 0) {
     return NextResponse.json({ error: "id が不正です" }, { status: 400 });
   }
 
-  // 許可フィールドのみ抽出
-  const updates: Partial<Record<AllowedField, string | null>> = {};
-  for (const field of ALLOWED_FIELDS) {
-    const value = (body as Record<string, unknown>)[field];
-    if (value !== undefined) {
-      updates[field] = value === null || value === "" ? null : String(value);
+  // 更新するカラム名と値のペアを構築
+  const updateColumns: string[] = [];
+  const updateValues: unknown[] = [];
+
+  // 文字列フィールド
+  for (const [formField, dbColumn] of Object.entries(STRING_FIELD_MAP)) {
+    if (formField in bodyObj) {
+      const value = bodyObj[formField];
+      updateColumns.push(dbColumn);
+      updateValues.push(value === null || value === "" ? null : String(value));
+    }
+  }
+
+  // DATE フィールド（空文字はnullに変換）
+  for (const [formField, dbColumn] of Object.entries(DATE_FIELD_MAP)) {
+    if (formField in bodyObj) {
+      const value = bodyObj[formField];
+      updateColumns.push(dbColumn);
+      updateValues.push(value === null || value === "" ? null : String(value));
+    }
+  }
+
+  // 数値フィールド
+  for (const [formField, dbColumn] of Object.entries(NUMERIC_FIELD_MAP)) {
+    if (formField in bodyObj) {
+      const value = bodyObj[formField];
+      if (value === null || value === "" || value === undefined) {
+        updateColumns.push(dbColumn);
+        updateValues.push(null);
+      } else {
+        const num = parseFloat(String(value));
+        updateColumns.push(dbColumn);
+        updateValues.push(isNaN(num) ? null : num);
+      }
     }
   }
 
@@ -56,32 +94,26 @@ export async function POST(request: NextRequest) {
   const conn = await pool.getConnection();
 
   try {
-    // 既存行の確認
+    // 既存行の確認（IDはbigint PK、直接比較）
     const [existing] = await conn.query<RowDataPacket[]>(
-      `SELECT 1 FROM \`${schema}\`.\`${PROGRESS_TABLE}\` WHERE CAST(\`ID\` AS UNSIGNED) = ? LIMIT 1`,
+      `SELECT 1 FROM \`${schema}\`.\`${PROGRESS_TABLE}\` WHERE \`ID\` = ? LIMIT 1`,
       [id],
     );
 
     if (existing.length > 0) {
-      // UPDATE: 進捗フィールドのみ更新
-      if (Object.keys(updates).length === 0) {
+      // UPDATE
+      if (updateColumns.length === 0) {
         return NextResponse.json({ ok: true });
       }
-      const setClauses = (Object.keys(updates) as AllowedField[])
-        .map((f) => `\`${f}\` = ?`)
-        .join(", ");
-      const values = [...Object.values(updates), id];
+      const setClauses = updateColumns.map((col) => `\`${col}\` = ?`).join(", ");
       await conn.query(
-        `UPDATE \`${schema}\`.\`${PROGRESS_TABLE}\` SET ${setClauses} WHERE CAST(\`ID\` AS UNSIGNED) = ?`,
-        values,
+        `UPDATE \`${schema}\`.\`${PROGRESS_TABLE}\` SET ${setClauses} WHERE \`ID\` = ?`,
+        [...updateValues, id],
       );
     } else {
-      // INSERT: intake から基本情報をコピーして進捗フィールドも挿入
+      // INSERT: request_intake_accounting から NOT NULL フィールド（ID, 日付, 送信者）をコピー
       const [intakeRows] = await conn.query<RowDataPacket[]>(
-        `SELECT \`ID\`, \`日付\`, \`送信者\`, \`作業概要\`, \`内容\`,
-                \`使用ツール１\`, \`使用ツール２\`, \`使用ツール３\`,
-                \`作業頻度１\`, \`作業頻度２\`, \`所要時間\`, \`備考\`
-         FROM \`${schema}\`.\`${INTAKE_TABLE}\` WHERE \`ID\` = ? LIMIT 1`,
+        `SELECT \`ID\`, \`日付\`, \`送信者\` FROM \`${schema}\`.\`${INTAKE_TABLE}\` WHERE \`ID\` = ? LIMIT 1`,
         [id],
       );
       if (intakeRows.length === 0) {
@@ -89,27 +121,22 @@ export async function POST(request: NextRequest) {
       }
 
       const intake = intakeRows[0];
-      const intakeFieldNames = [
-        "ID", "日付", "送信者", "作業概要", "内容",
-        "使用ツール１", "使用ツール２", "使用ツール３",
-        "作業頻度１", "作業頻度２", "所要時間", "備考",
+
+      // INSERTするカラムと値を組み立て
+      const insertColumns = ["ID", "日付", "送信者", ...updateColumns];
+      const insertValues = [
+        intake["ID"],
+        intake["日付"],
+        intake["送信者"],
+        ...updateValues,
       ];
-      const intakeValues = intakeFieldNames.map((f) => {
-        const v = intake[f];
-        return v === undefined ? null : String(v ?? "");
-      });
 
-      const progressFieldNames = Object.keys(updates) as AllowedField[];
-      const progressValues = progressFieldNames.map((f) => updates[f] ?? null);
-
-      const allFields = [...intakeFieldNames, ...progressFieldNames];
-      const allValues = [...intakeValues, ...progressValues];
-      const columnList = allFields.map((f) => `\`${f}\``).join(", ");
-      const placeholders = allFields.map(() => "?").join(", ");
+      const columnList = insertColumns.map((col) => `\`${col}\``).join(", ");
+      const placeholders = insertColumns.map(() => "?").join(", ");
 
       await conn.query(
         `INSERT INTO \`${schema}\`.\`${PROGRESS_TABLE}\` (${columnList}) VALUES (${placeholders})`,
-        allValues,
+        insertValues,
       );
     }
 

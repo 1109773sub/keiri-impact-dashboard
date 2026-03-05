@@ -4,7 +4,7 @@ import { getSampleDashboardData } from "@/lib/sample-data";
 import type { DashboardData, RequestItem, RequestStatus } from "@/types/dashboard";
 
 const INTAKE_TABLE = "request_intake_accounting";
-const PROGRESS_TABLE = "request_progress";
+const PROGRESS_TABLE = "request_progress_accounting";
 
 type DataRow = RowDataPacket & Record<string, unknown>;
 
@@ -260,19 +260,22 @@ async function fetchProgressRows(pool: Pool, schema: string): Promise<DataRow[]>
       i.\`作業頻度２\`,
       i.\`所要時間\`,
       i.\`備考\`,
-      p.\`担当者\`,
-      p.\`進捗状況\`,
-      p.\`優先順位\`,
-      p.\`開始日\`,
+      p.\`対応者\` AS \`担当者\`,
+      p.\`対応状況\` AS \`進捗状況\`,
+      p.\`優先度\` AS \`優先順位\`,
+      p.\`対応開始日\` AS \`開始日\`,
       p.\`完了日\`,
       p.\`見込み所要時間\`,
       p.\`方針\`,
       p.\`機能分類\`,
       p.\`メモ\`,
-      p.\`リソース\`
+      p.\`リソース\`,
+      p.\`before_hours\`,
+      p.\`after_hours\`,
+      p.\`monthly_count\`
     FROM ${sq}.${quoteIdentifier(INTAKE_TABLE)} i
     LEFT JOIN ${sq}.${quoteIdentifier(PROGRESS_TABLE)} p
-      ON CAST(p.\`ID\` AS UNSIGNED) = i.\`ID\`
+      ON p.\`ID\` = i.\`ID\`
     ORDER BY i.\`ID\` DESC
     LIMIT ?
   `;
@@ -334,11 +337,22 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
   const freq1 = textValue(row["作業頻度１"]);
   const freq2 = textValue(row["作業頻度２"]);
   const estimatedMonthlyCount = estimateMonthlyCount(freq1, freq2);
-  const monthlyCount = impact?.monthlyCount && impact.monthlyCount > 0 ? impact.monthlyCount : estimatedMonthlyCount;
+
+  // request_progress_accounting の before_hours / after_hours / monthly_count を優先使用
+  const progressBeforeHours = numberValue(row["before_hours"]);
+  const progressAfterHours = numberValue(row["after_hours"]);
+  const progressMonthlyCount = numberValue(row["monthly_count"]);
 
   const parsedBeforeHours = parseHours(textValue(row["所要時間"]));
-  const beforeHoursPerRun = impact?.beforeHours ?? parsedBeforeHours;
-  const afterHoursPerRun = impact?.afterHours ?? null;
+  // 優先順位: progressBeforeHours → impact.beforeHours → parsedBeforeHours
+  const beforeHoursPerRun = progressBeforeHours ?? impact?.beforeHours ?? parsedBeforeHours;
+  // 優先順位: progressAfterHours → impact.afterHours → null
+  const afterHoursPerRun = progressAfterHours ?? impact?.afterHours ?? null;
+  // 優先順位: progressMonthlyCount(>0) → impact.monthlyCount(>0) → estimatedMonthlyCount
+  const monthlyCount =
+    (progressMonthlyCount !== null && progressMonthlyCount > 0)
+      ? progressMonthlyCount
+      : (impact?.monthlyCount && impact.monthlyCount > 0 ? impact.monthlyCount : estimatedMonthlyCount);
   const monthlyWorkHours = beforeHoursPerRun !== null ? round2(Math.max(beforeHoursPerRun * monthlyCount, 0)) : null;
   const monthlySavedHours =
     beforeHoursPerRun !== null && afterHoursPerRun !== null
@@ -387,6 +401,9 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
     startDate: rawStartDate,
     completionDate: rawCompletionDate,
     resources: textValue(row["リソース"]),
+    rawBeforeHours: progressBeforeHours,
+    rawAfterHours: progressAfterHours,
+    rawMonthlyCount: progressMonthlyCount,
   };
 }
 

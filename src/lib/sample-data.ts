@@ -32,6 +32,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     startDate: null,
     completionDate: null,
     resources: null,
+    rawBeforeHours: null,
+    rawAfterHours: null,
+    rawMonthlyCount: null,
   },
   {
     id: 109,
@@ -60,6 +63,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     startDate: null,
     completionDate: null,
     resources: null,
+    rawBeforeHours: null,
+    rawAfterHours: null,
+    rawMonthlyCount: null,
   },
   {
     id: 110,
@@ -88,6 +94,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     startDate: null,
     completionDate: null,
     resources: null,
+    rawBeforeHours: null,
+    rawAfterHours: null,
+    rawMonthlyCount: null,
   },
   {
     id: 111,
@@ -116,6 +125,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     startDate: null,
     completionDate: null,
     resources: null,
+    rawBeforeHours: null,
+    rawAfterHours: null,
+    rawMonthlyCount: null,
   },
 ];
 

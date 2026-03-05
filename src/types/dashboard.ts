@@ -31,6 +31,10 @@ export type RequestItem = {
   startDate: string | null;
   completionDate: string | null;
   resources: string | null;
+  // フォーム初期値用（request_progress_accounting の生値）
+  rawBeforeHours: number | null;
+  rawAfterHours: number | null;
+  rawMonthlyCount: number | null;
 };
 
 export type RankingItem = {

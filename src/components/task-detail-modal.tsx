@@ -62,6 +62,9 @@ type FormData = {
   機能分類: string;
   リソース: string;
   メモ: string;
+  before_hours: string;
+  after_hours: string;
+  monthly_count: string;
 };
 
 function initForm(item: RequestItem): FormData {
@@ -76,6 +79,9 @@ function initForm(item: RequestItem): FormData {
     機能分類: item.functionCategory ?? "",
     リソース: item.resources ?? "",
     メモ: item.memo ?? "",
+    before_hours: item.rawBeforeHours !== null && item.rawBeforeHours !== undefined ? String(item.rawBeforeHours) : "",
+    after_hours: item.rawAfterHours !== null && item.rawAfterHours !== undefined ? String(item.rawAfterHours) : "",
+    monthly_count: item.rawMonthlyCount !== null && item.rawMonthlyCount !== undefined ? String(item.rawMonthlyCount) : "",
   };
 }
 
@@ -114,6 +120,11 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
     setIsSaving(true);
     setSaveError(null);
     try {
+      const parseNumeric = (v: string): number | null => {
+        if (v === "" || v === null || v === undefined) return null;
+        const n = parseFloat(v);
+        return isNaN(n) ? null : n;
+      };
       const res = await fetch("/api/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -129,6 +140,9 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
           機能分類: form.機能分類 || null,
           リソース: form.リソース || null,
           メモ: form.メモ || null,
+          before_hours: parseNumeric(form.before_hours),
+          after_hours: parseNumeric(form.after_hours),
+          monthly_count: parseNumeric(form.monthly_count),
         }),
       });
       if (!res.ok) {
@@ -355,6 +369,48 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                 placeholder="補足メモ"
               />
             </label>
+
+            <div>
+              <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">時間・実績入力</h4>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className={labelClass}>
+                  改善前時間(h)
+                  <input
+                    type="number"
+                    step="0.25"
+                    min="0"
+                    value={form.before_hours}
+                    onChange={(e) => handleField("before_hours", e.target.value)}
+                    className={inputClass}
+                    placeholder="例: 1.5"
+                  />
+                </label>
+                <label className={labelClass}>
+                  改善後時間(h)
+                  <input
+                    type="number"
+                    step="0.25"
+                    min="0"
+                    value={form.after_hours}
+                    onChange={(e) => handleField("after_hours", e.target.value)}
+                    className={inputClass}
+                    placeholder="例: 0.25"
+                  />
+                </label>
+                <label className={labelClass}>
+                  月間回数
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    value={form.monthly_count}
+                    onChange={(e) => handleField("monthly_count", e.target.value)}
+                    className={inputClass}
+                    placeholder="例: 4"
+                  />
+                </label>
+              </div>
+            </div>
 
             {saveError && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{saveError}</p>
