@@ -33,6 +33,15 @@ function formatHours(value: number | null): string {
   return `${value.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}h`;
 }
 
+function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex gap-2">
+      <span className="w-24 shrink-0 text-xs text-slate-400">{label}</span>
+      <span className="text-sm text-slate-700">{value || "-"}</span>
+    </div>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
@@ -40,15 +49,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <div className="text-sm leading-relaxed text-slate-700">{children}</div>
     </div>
   );
-}
-
-// 進捗状況の生値 → セレクト値へのマッピング
-function progressNoteToSelect(note: string | null): string {
-  if (!note) return "";
-  if (note.includes("完了")) return "完了";
-  if (note.includes("進行")) return "進行中";
-  if (note.includes("保留")) return "保留";
-  return "";
 }
 
 type FormData = {
@@ -68,9 +68,16 @@ type FormData = {
 };
 
 function initForm(item: RequestItem): FormData {
+  // before_hours: DB生値 → beforeHoursPerRun の順でフォールバック
+  const beforeHours =
+    item.rawBeforeHours !== null && item.rawBeforeHours !== undefined
+      ? String(item.rawBeforeHours)
+      : item.beforeHoursPerRun !== null && item.beforeHoursPerRun !== undefined
+        ? String(item.beforeHoursPerRun)
+        : "";
   return {
     担当者: item.assignee ?? "",
-    進捗状況: progressNoteToSelect(item.progressNote),
+    進捗状況: item.progressNote ?? "",
     優先順位: item.priority ?? "",
     開始日: item.startDate ?? "",
     完了日: item.completionDate ?? "",
@@ -79,9 +86,15 @@ function initForm(item: RequestItem): FormData {
     機能分類: item.functionCategory ?? "",
     リソース: item.resources ?? "",
     メモ: item.memo ?? "",
-    before_hours: item.rawBeforeHours !== null && item.rawBeforeHours !== undefined ? String(item.rawBeforeHours) : "",
-    after_hours: item.rawAfterHours !== null && item.rawAfterHours !== undefined ? String(item.rawAfterHours) : "",
-    monthly_count: item.rawMonthlyCount !== null && item.rawMonthlyCount !== undefined ? String(item.rawMonthlyCount) : "",
+    before_hours: beforeHours,
+    after_hours:
+      item.rawAfterHours !== null && item.rawAfterHours !== undefined ? String(item.rawAfterHours) : "",
+    monthly_count:
+      item.rawMonthlyCount !== null && item.rawMonthlyCount !== undefined
+        ? String(item.rawMonthlyCount)
+        : item.monthlyCount > 0
+          ? String(item.monthlyCount)
+          : "",
   };
 }
 
@@ -160,13 +173,11 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
   }
 
   const categories = item.functionCategory
-    ? item.functionCategory.split(/[\n,／/]/).map((s) => s.trim()).filter(Boolean)
+    ? item.functionCategory
+        .split(/[\n,／/]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
     : [];
-
-  const hasNumbers =
-    item.monthlyWorkHours !== null ||
-    item.monthlySavedHours !== null ||
-    item.estimatedHours !== null;
 
   const inputClass =
     "w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2";
@@ -178,7 +189,7 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
       onClick={isEditing ? undefined : onClose}
     >
       <div
-        className="relative flex max-h-[88vh] w-full max-w-[640px] flex-col overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="relative flex max-h-[90vh] w-full max-w-[860px] flex-col overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ヘッダー */}
@@ -197,7 +208,7 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   </span>
                 )}
               </div>
-              <h2 className="mt-2 text-base font-bold leading-snug text-slate-900">{item.summary}</h2>
+              <h2 className="mt-1.5 text-base font-bold leading-snug text-slate-900">{item.summary}</h2>
               <p className="mt-1 text-xs text-slate-500">
                 提案者: <span className="font-medium text-slate-700">{item.requester}</span>
                 {item.assignee && (
@@ -254,7 +265,8 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
         {/* コンテンツ */}
         {isEditing ? (
           /* 編集フォーム */
-          <div className="flex flex-col gap-4 px-6 py-6">
+          <div className="flex flex-col gap-5 px-6 py-6">
+            {/* 基本情報 */}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
                 改善実施者
@@ -274,47 +286,45 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   className={inputClass}
                 >
                   <option value="">未対応</option>
-                  <option value="進行中">対応中</option>
+                  <option value="対応中">対応中</option>
                   <option value="完了">完了</option>
                   <option value="保留">保留</option>
                 </select>
               </label>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-4">
               <label className={labelClass}>
                 優先順位
-                <input
-                  type="text"
+                <select
                   value={form.優先順位}
                   onChange={(e) => handleField("優先順位", e.target.value)}
                   className={inputClass}
-                  placeholder="高/中/低"
-                />
+                >
+                  <option value="">未設定</option>
+                  <option value="高">高</option>
+                  <option value="中">中</option>
+                  <option value="低">低</option>
+                </select>
               </label>
               <label className={labelClass}>
                 開始日
                 <input
-                  type="text"
+                  type="date"
                   value={form.開始日}
                   onChange={(e) => handleField("開始日", e.target.value)}
                   className={inputClass}
-                  placeholder="YYYY-MM-DD"
                 />
               </label>
               <label className={labelClass}>
                 完了日
                 <input
-                  type="text"
+                  type="date"
                   value={form.完了日}
                   onChange={(e) => handleField("完了日", e.target.value)}
                   className={inputClass}
-                  placeholder="YYYY-MM-DD"
                 />
               </label>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>
                 見込み所要時間
                 <input
@@ -322,59 +332,64 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   value={form.見込み所要時間}
                   onChange={(e) => handleField("見込み所要時間", e.target.value)}
                   className={inputClass}
-                  placeholder="例: 2時間"
-                />
-              </label>
-              <label className={labelClass}>
-                機能分類
-                <input
-                  type="text"
-                  value={form.機能分類}
-                  onChange={(e) => handleField("機能分類", e.target.value)}
-                  className={inputClass}
-                  placeholder="例: 会計処理"
+                  placeholder="例: 2h"
                 />
               </label>
             </div>
+
+            <label className={labelClass}>
+              機能分類
+              <input
+                type="text"
+                value={form.機能分類}
+                onChange={(e) => handleField("機能分類", e.target.value)}
+                className={inputClass}
+                placeholder="例: 会計処理, 仕訳入力"
+              />
+            </label>
 
             <label className={labelClass}>
               改善の方針
               <textarea
                 value={form.方針}
                 onChange={(e) => handleField("方針", e.target.value)}
-                rows={4}
+                rows={3}
                 className={inputClass}
                 placeholder="改善アプローチや解決方法を記入してください"
               />
             </label>
 
-            <label className={labelClass}>
-              リソース
-              <input
-                type="text"
-                value={form.リソース}
-                onChange={(e) => handleField("リソース", e.target.value)}
-                className={inputClass}
-                placeholder="参考URL・ドキュメント等"
-              />
-            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>
+                リソース
+                <input
+                  type="text"
+                  value={form.リソース}
+                  onChange={(e) => handleField("リソース", e.target.value)}
+                  className={inputClass}
+                  placeholder="参考URL・ドキュメント等"
+                />
+              </label>
+              <label className={labelClass}>
+                メモ
+                <input
+                  type="text"
+                  value={form.メモ}
+                  onChange={(e) => handleField("メモ", e.target.value)}
+                  className={inputClass}
+                  placeholder="補足メモ"
+                />
+              </label>
+            </div>
 
-            <label className={labelClass}>
-              メモ
-              <textarea
-                value={form.メモ}
-                onChange={(e) => handleField("メモ", e.target.value)}
-                rows={3}
-                className={inputClass}
-                placeholder="補足メモ"
-              />
-            </label>
-
-            <div>
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">時間・実績入力</h4>
+            {/* 時間・実績 */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">
+                時間・実績
+              </h4>
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className={labelClass}>
-                  改善前時間(h)
+                  改善前の時間 (h/回)
                   <input
                     type="number"
                     step="0.25"
@@ -386,7 +401,7 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   />
                 </label>
                 <label className={labelClass}>
-                  改善後時間(h)
+                  改善後の時間 (h/回)
                   <input
                     type="number"
                     step="0.25"
@@ -398,7 +413,7 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   />
                 </label>
                 <label className={labelClass}>
-                  月間回数
+                  月間発生回数
                   <input
                     type="number"
                     step="0.5"
@@ -410,13 +425,23 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   />
                 </label>
               </div>
+              {form.before_hours && form.after_hours && form.monthly_count && (
+                <p className="mt-2 text-xs text-blue-600">
+                  月間削減時間:{" "}
+                  {(
+                    (parseFloat(form.before_hours) - parseFloat(form.after_hours)) *
+                    parseFloat(form.monthly_count)
+                  ).toFixed(2)}
+                  h/月
+                </p>
+              )}
             </div>
 
             {saveError && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{saveError}</p>
             )}
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
@@ -437,81 +462,105 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
           </div>
         ) : (
           /* 詳細表示 */
-          <div className="flex flex-col gap-6 px-6 py-6">
-            {item.detail && (
-              <Section title="依頼の背景・内容">
-                <p className="whitespace-pre-wrap">{item.detail}</p>
-                {item.remarks && (
-                  <p className="mt-2 whitespace-pre-wrap text-slate-500">{item.remarks}</p>
-                )}
-              </Section>
-            )}
+          <div className="grid gap-6 px-6 py-6 sm:grid-cols-2">
+            {/* 左カラム */}
+            <div className="flex flex-col gap-6">
+              {item.detail && (
+                <Section title="依頼の背景・内容">
+                  <p className="whitespace-pre-wrap">{item.detail}</p>
+                  {item.remarks && (
+                    <p className="mt-2 whitespace-pre-wrap text-slate-500">{item.remarks}</p>
+                  )}
+                </Section>
+              )}
 
-            {item.policy && (
-              <Section title="改善の方針">
-                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
-                  <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
+              {item.policy && (
+                <Section title="改善の方針">
+                  <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3">
+                    <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
+                  </div>
+                </Section>
+              )}
+
+              {(item.monthlyWorkHours !== null ||
+                item.monthlySavedHours !== null ||
+                item.estimatedHours !== null) && (
+                <Section title="時間・実績">
+                  <div className="grid grid-cols-3 gap-2">
+                    {item.monthlyWorkHours !== null && (
+                      <div className="rounded-xl bg-slate-50 p-3 text-center">
+                        <p className="text-xs text-slate-500">改善前/月</p>
+                        <p className="mt-1 text-lg font-bold text-slate-800">
+                          {formatHours(item.monthlyWorkHours)}
+                        </p>
+                      </div>
+                    )}
+                    {item.estimatedHours && (
+                      <div className="rounded-xl bg-slate-50 p-3 text-center">
+                        <p className="text-xs text-slate-500">見込み実装</p>
+                        <p className="mt-1 text-base font-bold text-slate-800">{item.estimatedHours}</p>
+                      </div>
+                    )}
+                    {item.monthlySavedHours !== null && (
+                      <div className="rounded-xl bg-blue-50 p-3 text-center">
+                        <p className="text-xs text-blue-600">削減/月</p>
+                        <p className="mt-1 text-lg font-bold text-blue-700">
+                          {formatHours(item.monthlySavedHours)}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  {item.monthlyCount > 1 && (
+                    <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
+                  )}
+                </Section>
+              )}
+            </div>
+
+            {/* 右カラム */}
+            <div className="flex flex-col gap-6">
+              <Section title="進捗情報">
+                <div className="flex flex-col gap-2">
+                  <InfoRow label="担当者" value={item.assignee} />
+                  <InfoRow label="優先度" value={item.priority} />
+                  <InfoRow label="開始日" value={item.startDate} />
+                  <InfoRow label="完了日" value={item.completionDate} />
                 </div>
               </Section>
-            )}
 
-            {categories.length > 0 && (
-              <Section title="機能分類">
-                <div className="flex flex-wrap gap-1.5">
-                  {categories.map((cat) => (
-                    <span key={cat} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                      {cat}
-                    </span>
-                  ))}
-                </div>
-              </Section>
-            )}
+              {categories.length > 0 && (
+                <Section title="機能分類">
+                  <div className="flex flex-wrap gap-1.5">
+                    {categories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
+                      >
+                        {cat}
+                      </span>
+                    ))}
+                  </div>
+                </Section>
+              )}
 
-            {hasNumbers && (
-              <Section title="時間・実績">
-                <div className="grid grid-cols-3 gap-3">
-                  {item.monthlyWorkHours !== null && (
-                    <div className="rounded-xl bg-slate-50 p-3 text-center">
-                      <p className="text-xs text-slate-500">改善前の時間/月</p>
-                      <p className="mt-1 text-lg font-bold text-slate-800">{formatHours(item.monthlyWorkHours)}</p>
-                    </div>
-                  )}
-                  {item.estimatedHours && (
-                    <div className="rounded-xl bg-slate-50 p-3 text-center">
-                      <p className="text-xs text-slate-500">見込み実装時間</p>
-                      <p className="mt-1 text-lg font-bold text-slate-800">{item.estimatedHours}</p>
-                    </div>
-                  )}
-                  {item.monthlySavedHours !== null && (
-                    <div className="rounded-xl bg-blue-50 p-3 text-center">
-                      <p className="text-xs text-blue-600">削減時間/月</p>
-                      <p className="mt-1 text-lg font-bold text-blue-700">{formatHours(item.monthlySavedHours)}</p>
-                    </div>
-                  )}
-                </div>
-                {item.monthlyCount > 1 && (
-                  <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
-                )}
-              </Section>
-            )}
+              {item.resources && (
+                <Section title="リソース">
+                  <p className="whitespace-pre-wrap text-slate-600">{item.resources}</p>
+                </Section>
+              )}
 
-            {item.resources && (
-              <Section title="リソース">
-                <p className="whitespace-pre-wrap text-slate-600">{item.resources}</p>
-              </Section>
-            )}
+              {item.progressNote && (
+                <Section title="進捗ログ">
+                  <p className="whitespace-pre-wrap text-slate-600">{item.progressNote}</p>
+                </Section>
+              )}
 
-            {item.progressNote && (
-              <Section title="進捗ログ">
-                <p className="whitespace-pre-wrap text-slate-600">{item.progressNote}</p>
-              </Section>
-            )}
-
-            {item.memo && (
-              <Section title="メモ">
-                <p className="whitespace-pre-wrap text-slate-600">{item.memo}</p>
-              </Section>
-            )}
+              {item.memo && (
+                <Section title="メモ">
+                  <p className="whitespace-pre-wrap text-slate-600">{item.memo}</p>
+                </Section>
+              )}
+            </div>
           </div>
         )}
       </div>
