@@ -9,6 +9,11 @@
 - `.claude/skills`（=.agents/skills）を使用する。
 - 依頼内容がスキル説明に一致する場合は該当スキルを優先して使う。
 
+## デプロイ・チェックリスト
+- Lambda や Next.js を変更・デプロイする前に **`docs/deployment-lessons.md`** を読むこと。
+- Lambda 変更後は `aws lambda invoke` で実動作確認してから push すること（lint/build だけでは不十分）。
+- 画面が表示されてもサンプルデータになっていないか必ず確認すること（`source: "database"` チェック）。
+
 ## 実装メモ
 - データソース（読み取り）: `keiri.request_intake_accounting`
 - **進捗管理（書き込み先）: `keiri.request_progress`**（ID=longtext）
