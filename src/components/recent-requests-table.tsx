@@ -49,8 +49,8 @@ function isAiTool(tool: string): boolean {
   return AI_TOOL_KEYWORDS.some((kw) => lower.includes(kw)) || /\bai\b/.test(lower);
 }
 
-function formatHours(value: number | null): string {
-  if (value === null) return "-";
+function formatHours(value: number | null | undefined): string {
+  if (value == null) return "-";
   return `${value.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}h`;
 }
 

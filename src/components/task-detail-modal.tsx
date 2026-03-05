@@ -28,8 +28,8 @@ function statusClass(status: RequestStatus): string {
   }
 }
 
-function formatHours(value: number | null): string {
-  if (value === null) return "-";
+function formatHours(value: number | null | undefined): string {
+  if (value == null) return "-";
   return `${value.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}h`;
 }
 
@@ -482,7 +482,7 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                         </p>
                       </div>
                     )}
-                    {item.monthlyAfterHours !== null && (
+                    {item.monthlyAfterHours != null && (
                       <>
                         <div className="flex items-center text-slate-300 text-lg">→</div>
                         <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center">
@@ -500,14 +500,14 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                         </div>
                       </>
                     )}
-                    {item.monthlyAfterHours === null && item.monthlySavedHours === null && item.estimatedHours && (
+                    {item.monthlyAfterHours == null && item.monthlySavedHours == null && item.estimatedHours && (
                       <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center">
                         <p className="text-xs text-slate-500">見込み実装</p>
                         <p className="mt-1 text-base font-bold text-slate-800">{item.estimatedHours}</p>
                       </div>
                     )}
                   </div>
-                  {item.estimatedHours && item.monthlyAfterHours !== null && (
+                  {item.estimatedHours && item.monthlyAfterHours != null && (
                     <p className="mt-2 text-xs text-slate-400">見込み実装時間: {item.estimatedHours}</p>
                   )}
                   {item.monthlyCount > 1 && (
