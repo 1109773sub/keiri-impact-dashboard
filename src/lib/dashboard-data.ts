@@ -3,7 +3,7 @@ import { getDbConfigSource, getFetchLimit, getImpactTableName, getPool, getSchem
 import { getSampleDashboardData } from "@/lib/sample-data";
 import type { DashboardData, RequestItem, RequestStatus } from "@/types/dashboard";
 
-// keiri.request_progress: intake + progress を統合した単一テーブル
+const INTAKE_TABLE = "request_intake_accounting";
 const PROGRESS_TABLE = "request_progress";
 
 type DataRow = RowDataPacket & Record<string, unknown>;
@@ -245,31 +245,35 @@ function pickColumn(columns: Set<string>, candidates: string[]): string | null {
 
 async function fetchProgressRows(pool: Pool, schema: string): Promise<DataRow[]> {
   const limit = getFetchLimit();
+  const sq = quoteIdentifier(schema);
   const query = `
     SELECT
-      \`ID\`,
-      \`日付\`,
-      \`送信者\`,
-      \`作業概要\`,
-      \`内容\`,
-      \`使用ツール１\`,
-      \`使用ツール２\`,
-      \`使用ツール３\`,
-      \`作業頻度１\`,
-      \`作業頻度２\`,
-      \`所要時間\`,
-      \`担当者\`,
-      \`進捗状況\`,
-      \`優先順位\`,
-      \`開始日\`,
-      \`完了日\`,
-      \`見込み所要時間\`,
-      \`方針\`,
-      \`備考\`,
-      \`機能分類\`,
-      \`メモ\`
-    FROM ${quoteIdentifier(schema)}.${quoteIdentifier(PROGRESS_TABLE)}
-    ORDER BY CAST(\`ID\` AS UNSIGNED) DESC
+      i.\`ID\`,
+      i.\`日付\`,
+      i.\`送信者\`,
+      i.\`作業概要\`,
+      i.\`内容\`,
+      i.\`使用ツール１\`,
+      i.\`使用ツール２\`,
+      i.\`使用ツール３\`,
+      i.\`作業頻度１\`,
+      i.\`作業頻度２\`,
+      i.\`所要時間\`,
+      i.\`備考\`,
+      p.\`担当者\`,
+      p.\`進捗状況\`,
+      p.\`優先順位\`,
+      p.\`開始日\`,
+      p.\`完了日\`,
+      p.\`見込み所要時間\`,
+      p.\`方針\`,
+      p.\`機能分類\`,
+      p.\`メモ\`,
+      p.\`リソース\`
+    FROM ${sq}.${quoteIdentifier(INTAKE_TABLE)} i
+    LEFT JOIN ${sq}.${quoteIdentifier(PROGRESS_TABLE)} p
+      ON CAST(p.\`ID\` AS UNSIGNED) = i.\`ID\`
+    ORDER BY i.\`ID\` DESC
     LIMIT ?
   `;
   const [rows] = await pool.query<DataRow[]>(query, [limit]);
@@ -344,6 +348,8 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
   const progressText = textValue(row["進捗状況"]);
   const completedDate = textValue(row["完了日"]);
   const startDate = textValue(row["開始日"]);
+  const rawStartDate = startDate;
+  const rawCompletionDate = completedDate;
   const status = normalizeStatus(progressText, completedDate, startDate);
   const progressRate = normalizeProgressRate(status);
 
@@ -378,6 +384,9 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
     memo: textValue(row["メモ"]),
     remarks: textValue(row["備考"]),
     progressNote: textValue(row["進捗状況"]),
+    startDate: rawStartDate,
+    completionDate: rawCompletionDate,
+    resources: textValue(row["リソース"]),
   };
 }
 
@@ -519,9 +528,9 @@ export async function getDashboardData(): Promise<DashboardData> {
 
     const schema = getSchemaName();
 
-    if (!(await tableExists(pool, schema, PROGRESS_TABLE))) {
+    if (!(await tableExists(pool, schema, INTAKE_TABLE))) {
       return getSampleDashboardData(
-        `\`${schema}.${PROGRESS_TABLE}\` が存在しないためサンプル表示です。`,
+        `\`${schema}.${INTAKE_TABLE}\` が存在しないためサンプル表示です。`,
       );
     }
 
@@ -539,13 +548,13 @@ export async function getDashboardData(): Promise<DashboardData> {
 
     if (requests.length === 0) {
       return getSampleDashboardData(
-        `\`${schema}.${PROGRESS_TABLE}\` にデータが存在しないためサンプル表示です。`,
+        `\`${schema}.${INTAKE_TABLE}\` にデータが存在しないためサンプル表示です。`,
       );
     }
 
     return buildDashboardData(
       requests,
-      `データソース: ${schema}.${PROGRESS_TABLE}（効果測定は ${schema}.${getImpactTableName()} が存在すれば自動反映）`,
+      `データソース: ${schema}.${INTAKE_TABLE} LEFT JOIN ${schema}.${PROGRESS_TABLE}（効果測定は ${schema}.${getImpactTableName()} が存在すれば自動反映）`,
     );
   } catch (error) {
     const reason = error instanceof Error ? error.message : "不明なエラー";

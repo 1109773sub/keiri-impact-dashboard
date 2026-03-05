@@ -29,6 +29,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     memo: null,
     remarks: "過去〜現在分を抽出・ピボットで一覧化できることが目標。",
     progressNote: "2025/12/02 聞き取り実施 → 2025/12/15 実装完了",
+    startDate: null,
+    completionDate: null,
+    resources: null,
   },
   {
     id: 109,
@@ -54,6 +57,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     memo: "ID18の対応完了後にこちらも完了予定",
     remarks: "Concur移行後は各経理担当が申請するため、将来的には検討不要になる可能性あり。",
     progressNote: "2025/12/01 聞き取り実施",
+    startDate: null,
+    completionDate: null,
+    resources: null,
   },
   {
     id: 110,
@@ -79,6 +85,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     memo: null,
     remarks: null,
     progressNote: "2025/12/01 聞き取り実施 → 2025/12/20 完了",
+    startDate: null,
+    completionDate: null,
+    resources: null,
   },
   {
     id: 111,
@@ -104,6 +113,9 @@ const SAMPLE_REQUESTS: RequestItem[] = [
     memo: null,
     remarks: null,
     progressNote: null,
+    startDate: null,
+    completionDate: null,
+    resources: null,
   },
 ];
 

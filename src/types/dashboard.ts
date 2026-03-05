@@ -27,6 +27,10 @@ export type RequestItem = {
   memo: string | null;
   remarks: string | null;
   progressNote: string | null;
+  // 編集用フィールド（DB生値）
+  startDate: string | null;
+  completionDate: string | null;
+  resources: string | null;
 };
 
 export type RankingItem = {

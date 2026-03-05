@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { RequestItem, RequestStatus } from "@/types/dashboard";
 
 type TaskDetailModalProps = {
   item: RequestItem;
   onClose: () => void;
+  onSave?: () => void;
 };
 
 const AI_TOOL_KEYWORDS = ["chatgpt", "claude", "gpt", "copilot", "gemini", "bard", "perplexity"];
@@ -41,15 +42,108 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
-  // ESCキーで閉じる
+// 進捗状況の生値 → セレクト値へのマッピング
+function progressNoteToSelect(note: string | null): string {
+  if (!note) return "";
+  if (note.includes("完了")) return "完了";
+  if (note.includes("進行")) return "進行中";
+  if (note.includes("保留")) return "保留";
+  return "";
+}
+
+type FormData = {
+  担当者: string;
+  進捗状況: string;
+  優先順位: string;
+  開始日: string;
+  完了日: string;
+  見込み所要時間: string;
+  方針: string;
+  機能分類: string;
+  リソース: string;
+  メモ: string;
+};
+
+function initForm(item: RequestItem): FormData {
+  return {
+    担当者: item.assignee ?? "",
+    進捗状況: progressNoteToSelect(item.progressNote),
+    優先順位: item.priority ?? "",
+    開始日: item.startDate ?? "",
+    完了日: item.completionDate ?? "",
+    見込み所要時間: item.estimatedHours ?? "",
+    方針: item.policy ?? "",
+    機能分類: item.functionCategory ?? "",
+    リソース: item.resources ?? "",
+    メモ: item.memo ?? "",
+  };
+}
+
+export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [form, setForm] = useState<FormData>(() => initForm(item));
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // ESC キーで閉じる / 編集キャンセル
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (isEditing) {
+          setIsEditing(false);
+        } else {
+          onClose();
+        }
+      }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isEditing]);
+
+  function handleEditStart() {
+    setForm(initForm(item));
+    setSaveError(null);
+    setIsEditing(true);
+  }
+
+  function handleField(field: keyof FormData, value: string) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSave() {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const res = await fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          担当者: form.担当者 || null,
+          進捗状況: form.進捗状況 || null,
+          優先順位: form.優先順位 || null,
+          開始日: form.開始日 || null,
+          完了日: form.完了日 || null,
+          見込み所要時間: form.見込み所要時間 || null,
+          方針: form.方針 || null,
+          機能分類: form.機能分類 || null,
+          リソース: form.リソース || null,
+          メモ: form.メモ || null,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        setSaveError(data.error ?? "保存に失敗しました");
+        return;
+      }
+      setIsEditing(false);
+      onSave?.();
+    } catch {
+      setSaveError("通信エラーが発生しました");
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   const categories = item.functionCategory
     ? item.functionCategory.split(/[\n,／/]/).map((s) => s.trim()).filter(Boolean)
@@ -60,13 +154,15 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
     item.monthlySavedHours !== null ||
     item.estimatedHours !== null;
 
+  const inputClass =
+    "w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none ring-blue-200 transition focus:ring-2";
+  const labelClass = "flex flex-col gap-1 text-xs text-slate-600";
+
   return (
-    // 背景オーバーレイ
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={isEditing ? undefined : onClose}
     >
-      {/* モーダル本体 — クリックが背面に伝わらないよう stopPropagation */}
       <div
         className="relative flex max-h-[88vh] w-full max-w-[640px] flex-col overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -97,16 +193,27 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
                 )}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              aria-label="閉じる"
-            >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              {!isEditing && (
+                <button
+                  type="button"
+                  onClick={handleEditStart}
+                  className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                >
+                  編集
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="閉じる"
+              >
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* 活用ツール */}
@@ -131,82 +238,226 @@ export function TaskDetailModal({ item, onClose }: TaskDetailModalProps) {
         </div>
 
         {/* コンテンツ */}
-        <div className="flex flex-col gap-6 px-6 py-6">
-          {/* 依頼の背景・内容 */}
-          {item.detail && (
-            <Section title="依頼の背景・内容">
-              <p className="whitespace-pre-wrap">{item.detail}</p>
-              {item.remarks && (
-                <p className="mt-2 whitespace-pre-wrap text-slate-500">{item.remarks}</p>
-              )}
-            </Section>
-          )}
+        {isEditing ? (
+          /* 編集フォーム */
+          <div className="flex flex-col gap-4 px-6 py-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>
+                改善実施者
+                <input
+                  type="text"
+                  value={form.担当者}
+                  onChange={(e) => handleField("担当者", e.target.value)}
+                  className={inputClass}
+                  placeholder="氏名"
+                />
+              </label>
+              <label className={labelClass}>
+                進捗状況
+                <select
+                  value={form.進捗状況}
+                  onChange={(e) => handleField("進捗状況", e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">未対応</option>
+                  <option value="進行中">対応中</option>
+                  <option value="完了">完了</option>
+                  <option value="保留">保留</option>
+                </select>
+              </label>
+            </div>
 
-          {/* 改善の方針 — 最重要：ナレッジ共有の核 */}
-          {item.policy && (
-            <Section title="改善の方針">
-              <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
-                <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
-              </div>
-            </Section>
-          )}
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className={labelClass}>
+                優先順位
+                <input
+                  type="text"
+                  value={form.優先順位}
+                  onChange={(e) => handleField("優先順位", e.target.value)}
+                  className={inputClass}
+                  placeholder="高/中/低"
+                />
+              </label>
+              <label className={labelClass}>
+                開始日
+                <input
+                  type="text"
+                  value={form.開始日}
+                  onChange={(e) => handleField("開始日", e.target.value)}
+                  className={inputClass}
+                  placeholder="YYYY-MM-DD"
+                />
+              </label>
+              <label className={labelClass}>
+                完了日
+                <input
+                  type="text"
+                  value={form.完了日}
+                  onChange={(e) => handleField("完了日", e.target.value)}
+                  className={inputClass}
+                  placeholder="YYYY-MM-DD"
+                />
+              </label>
+            </div>
 
-          {/* 機能分類 */}
-          {categories.length > 0 && (
-            <Section title="機能分類">
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <span key={cat} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                    {cat}
-                  </span>
-                ))}
-              </div>
-            </Section>
-          )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>
+                見込み所要時間
+                <input
+                  type="text"
+                  value={form.見込み所要時間}
+                  onChange={(e) => handleField("見込み所要時間", e.target.value)}
+                  className={inputClass}
+                  placeholder="例: 2時間"
+                />
+              </label>
+              <label className={labelClass}>
+                機能分類
+                <input
+                  type="text"
+                  value={form.機能分類}
+                  onChange={(e) => handleField("機能分類", e.target.value)}
+                  className={inputClass}
+                  placeholder="例: 会計処理"
+                />
+              </label>
+            </div>
 
-          {/* 時間・実績 */}
-          {hasNumbers && (
-            <Section title="時間・実績">
-              <div className="grid grid-cols-3 gap-3">
-                {item.monthlyWorkHours !== null && (
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <p className="text-xs text-slate-500">改善前の時間/月</p>
-                    <p className="mt-1 text-lg font-bold text-slate-800">{formatHours(item.monthlyWorkHours)}</p>
-                  </div>
+            <label className={labelClass}>
+              改善の方針
+              <textarea
+                value={form.方針}
+                onChange={(e) => handleField("方針", e.target.value)}
+                rows={4}
+                className={inputClass}
+                placeholder="改善アプローチや解決方法を記入してください"
+              />
+            </label>
+
+            <label className={labelClass}>
+              リソース
+              <input
+                type="text"
+                value={form.リソース}
+                onChange={(e) => handleField("リソース", e.target.value)}
+                className={inputClass}
+                placeholder="参考URL・ドキュメント等"
+              />
+            </label>
+
+            <label className={labelClass}>
+              メモ
+              <textarea
+                value={form.メモ}
+                onChange={(e) => handleField("メモ", e.target.value)}
+                rows={3}
+                className={inputClass}
+                placeholder="補足メモ"
+              />
+            </label>
+
+            {saveError && (
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{saveError}</p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                disabled={isSaving}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+              >
+                {isSaving ? "保存中..." : "保存"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* 詳細表示 */
+          <div className="flex flex-col gap-6 px-6 py-6">
+            {item.detail && (
+              <Section title="依頼の背景・内容">
+                <p className="whitespace-pre-wrap">{item.detail}</p>
+                {item.remarks && (
+                  <p className="mt-2 whitespace-pre-wrap text-slate-500">{item.remarks}</p>
                 )}
-                {item.estimatedHours && (
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <p className="text-xs text-slate-500">見込み実装時間</p>
-                    <p className="mt-1 text-lg font-bold text-slate-800">{item.estimatedHours}</p>
-                  </div>
-                )}
-                {item.monthlySavedHours !== null && (
-                  <div className="rounded-xl bg-blue-50 p-3 text-center">
-                    <p className="text-xs text-blue-600">削減時間/月</p>
-                    <p className="mt-1 text-lg font-bold text-blue-700">{formatHours(item.monthlySavedHours)}</p>
-                  </div>
-                )}
-              </div>
-              {item.monthlyCount > 1 && (
-                <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
-              )}
-            </Section>
-          )}
+              </Section>
+            )}
 
-          {/* 進捗ログ */}
-          {item.progressNote && (
-            <Section title="進捗ログ">
-              <p className="whitespace-pre-wrap text-slate-600">{item.progressNote}</p>
-            </Section>
-          )}
+            {item.policy && (
+              <Section title="改善の方針">
+                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                  <p className="whitespace-pre-wrap text-blue-900">{item.policy}</p>
+                </div>
+              </Section>
+            )}
 
-          {/* メモ */}
-          {item.memo && (
-            <Section title="メモ">
-              <p className="whitespace-pre-wrap text-slate-600">{item.memo}</p>
-            </Section>
-          )}
-        </div>
+            {categories.length > 0 && (
+              <Section title="機能分類">
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.map((cat) => (
+                    <span key={cat} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                      {cat}
+                    </span>
+                  ))}
+                </div>
+              </Section>
+            )}
+
+            {hasNumbers && (
+              <Section title="時間・実績">
+                <div className="grid grid-cols-3 gap-3">
+                  {item.monthlyWorkHours !== null && (
+                    <div className="rounded-xl bg-slate-50 p-3 text-center">
+                      <p className="text-xs text-slate-500">改善前の時間/月</p>
+                      <p className="mt-1 text-lg font-bold text-slate-800">{formatHours(item.monthlyWorkHours)}</p>
+                    </div>
+                  )}
+                  {item.estimatedHours && (
+                    <div className="rounded-xl bg-slate-50 p-3 text-center">
+                      <p className="text-xs text-slate-500">見込み実装時間</p>
+                      <p className="mt-1 text-lg font-bold text-slate-800">{item.estimatedHours}</p>
+                    </div>
+                  )}
+                  {item.monthlySavedHours !== null && (
+                    <div className="rounded-xl bg-blue-50 p-3 text-center">
+                      <p className="text-xs text-blue-600">削減時間/月</p>
+                      <p className="mt-1 text-lg font-bold text-blue-700">{formatHours(item.monthlySavedHours)}</p>
+                    </div>
+                  )}
+                </div>
+                {item.monthlyCount > 1 && (
+                  <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
+                )}
+              </Section>
+            )}
+
+            {item.resources && (
+              <Section title="リソース">
+                <p className="whitespace-pre-wrap text-slate-600">{item.resources}</p>
+              </Section>
+            )}
+
+            {item.progressNote && (
+              <Section title="進捗ログ">
+                <p className="whitespace-pre-wrap text-slate-600">{item.progressNote}</p>
+              </Section>
+            )}
+
+            {item.memo && (
+              <Section title="メモ">
+                <p className="whitespace-pre-wrap text-slate-600">{item.memo}</p>
+              </Section>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { RequestItem, RequestStatus } from "@/types/dashboard";
 import { TaskDetailModal } from "@/components/task-detail-modal";
 
@@ -99,6 +100,7 @@ function sortIndicator(active: boolean, direction: SortDirection): string {
 }
 
 export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [assigneeFilter, setAssigneeFilter] = useState("all");
@@ -428,7 +430,14 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
       </section>
 
       {selectedItem && (
-        <TaskDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+        <TaskDetailModal
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+          onSave={() => {
+            setSelectedItem(null);
+            router.refresh();
+          }}
+        />
       )}
     </>
   );
