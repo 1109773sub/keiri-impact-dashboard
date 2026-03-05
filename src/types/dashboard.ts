@@ -13,6 +13,7 @@ export type RequestItem = {
   afterHoursPerRun: number | null;
   monthlyCount: number;
   monthlyWorkHours: number | null;
+  monthlyAfterHours: number | null;
   taskWeightScore: number | null;
   monthlySavedHours: number | null;
   status: RequestStatus;

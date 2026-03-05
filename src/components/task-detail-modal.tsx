@@ -472,30 +472,44 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                 item.monthlySavedHours !== null ||
                 item.estimatedHours !== null) && (
                 <Section title="時間・実績">
-                  <div className="grid grid-cols-3 gap-2">
+                  {/* 改善前 → 改善後 → 削減 の並び */}
+                  <div className="flex items-stretch gap-2">
                     {item.monthlyWorkHours !== null && (
-                      <div className="rounded-xl bg-slate-50 p-3 text-center">
+                      <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center">
                         <p className="text-xs text-slate-500">改善前/月</p>
                         <p className="mt-1 text-lg font-bold text-slate-800">
                           {formatHours(item.monthlyWorkHours)}
                         </p>
                       </div>
                     )}
-                    {item.estimatedHours && (
-                      <div className="rounded-xl bg-slate-50 p-3 text-center">
+                    {item.monthlyAfterHours !== null && (
+                      <>
+                        <div className="flex items-center text-slate-300 text-lg">→</div>
+                        <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center">
+                          <p className="text-xs text-slate-500">改善後/月</p>
+                          <p className="mt-1 text-lg font-bold text-slate-600">
+                            {formatHours(item.monthlyAfterHours)}
+                          </p>
+                        </div>
+                        <div className="flex items-center text-blue-300 text-lg">▼</div>
+                        <div className="flex-1 rounded-xl bg-blue-50 p-3 text-center">
+                          <p className="text-xs text-blue-600">削減/月</p>
+                          <p className="mt-1 text-lg font-bold text-blue-700">
+                            {formatHours(item.monthlySavedHours)}
+                          </p>
+                        </div>
+                      </>
+                    )}
+                    {item.monthlyAfterHours === null && item.monthlySavedHours === null && item.estimatedHours && (
+                      <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center">
                         <p className="text-xs text-slate-500">見込み実装</p>
                         <p className="mt-1 text-base font-bold text-slate-800">{item.estimatedHours}</p>
                       </div>
                     )}
-                    {item.monthlySavedHours !== null && (
-                      <div className="rounded-xl bg-blue-50 p-3 text-center">
-                        <p className="text-xs text-blue-600">削減/月</p>
-                        <p className="mt-1 text-lg font-bold text-blue-700">
-                          {formatHours(item.monthlySavedHours)}
-                        </p>
-                      </div>
-                    )}
                   </div>
+                  {item.estimatedHours && item.monthlyAfterHours !== null && (
+                    <p className="mt-2 text-xs text-slate-400">見込み実装時間: {item.estimatedHours}</p>
+                  )}
                   {item.monthlyCount > 1 && (
                     <p className="mt-2 text-xs text-slate-400">月間発生回数: {item.monthlyCount}回</p>
                   )}

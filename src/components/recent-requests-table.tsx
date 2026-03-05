@@ -18,7 +18,6 @@ type SortKey =
   | "summary"
   | "status"
   | "monthlyCount"
-  | "monthlyWorkHours"
   | "taskWeightScore"
   | "monthlySavedHours"
   | "assignee";
@@ -39,7 +38,6 @@ const defaultSortDirection: Record<SortKey, SortDirection> = {
   summary: "asc",
   status: "asc",
   monthlyCount: "desc",
-  monthlyWorkHours: "desc",
   taskWeightScore: "desc",
   monthlySavedHours: "desc",
   assignee: "asc",
@@ -165,8 +163,6 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
           return sortDirection === "asc"
             ? left.monthlyCount - right.monthlyCount
             : right.monthlyCount - left.monthlyCount;
-        case "monthlyWorkHours":
-          return compareNullableNumber(left.monthlyWorkHours, right.monthlyWorkHours, sortDirection);
         case "taskWeightScore":
           return compareNullableNumber(left.taskWeightScore, right.taskWeightScore, sortDirection);
         case "monthlySavedHours":
@@ -310,18 +306,13 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                   </button>
                 </th>
                 <th className="px-3 py-2 text-right">
-                  <button type="button" onClick={() => handleSort("monthlyWorkHours")} className="font-semibold">
-                    改善前の時間/月 {sortIndicator(sortKey === "monthlyWorkHours", sortDirection)}
-                  </button>
-                </th>
-                <th className="px-3 py-2 text-right">
                   <button type="button" onClick={() => handleSort("taskWeightScore")} className="font-semibold">
                     重み {sortIndicator(sortKey === "taskWeightScore", sortDirection)}
                   </button>
                 </th>
                 <th className="px-3 py-2 text-right">
                   <button type="button" onClick={() => handleSort("monthlySavedHours")} className="font-semibold">
-                    削減時間/月 {sortIndicator(sortKey === "monthlySavedHours", sortDirection)}
+                    効果/月 {sortIndicator(sortKey === "monthlySavedHours", sortDirection)}
                   </button>
                 </th>
                 <th className="px-3 py-2">
@@ -334,7 +325,7 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {pageItems.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-3 py-8 text-center text-sm text-slate-500">
+                  <td colSpan={10} className="px-3 py-8 text-center text-sm text-slate-500">
                     条件に一致する事例がありません。
                   </td>
                 </tr>
@@ -387,16 +378,25 @@ export function RecentRequestsTable({ items }: RecentRequestsTableProps) {
                       </div>
                     </td>
                     <td className="px-3 py-2 text-right">{formatCount(item.monthlyCount)}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-slate-800">
-                      {formatHours(item.monthlyWorkHours)}
-                    </td>
                     <td className="px-3 py-2 text-right">
                       <span className="inline-flex min-w-[44px] justify-end rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
                         {formatWeight(item.taskWeightScore)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right font-semibold text-blue-700">
-                      {formatHours(item.monthlySavedHours)}
+                    <td className="px-3 py-2 text-right">
+                      {item.monthlySavedHours !== null ? (
+                        <div>
+                          <p className="text-xs text-slate-400">
+                            {formatHours(item.monthlyWorkHours)} → {formatHours(item.monthlyAfterHours)}
+                          </p>
+                          <p className="font-semibold text-blue-700">▼ {formatHours(item.monthlySavedHours)}</p>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-xs text-slate-400">{formatHours(item.monthlyWorkHours)}</p>
+                          <p className="text-xs text-slate-400">未計測</p>
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2">{item.assignee ?? "-"}</td>
                   </tr>

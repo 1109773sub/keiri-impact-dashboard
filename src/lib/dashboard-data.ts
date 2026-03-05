@@ -355,6 +355,7 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
       ? progressMonthlyCount
       : (impact?.monthlyCount && impact.monthlyCount > 0 ? impact.monthlyCount : estimatedMonthlyCount);
   const monthlyWorkHours = beforeHoursPerRun !== null ? round2(Math.max(beforeHoursPerRun * monthlyCount, 0)) : null;
+  const monthlyAfterHours = afterHoursPerRun !== null ? round2(Math.max(afterHoursPerRun * monthlyCount, 0)) : null;
   const monthlySavedHours =
     beforeHoursPerRun !== null && afterHoursPerRun !== null
       ? round2(Math.max((beforeHoursPerRun - afterHoursPerRun) * monthlyCount, 0))
@@ -386,6 +387,7 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
     afterHoursPerRun,
     monthlyCount,
     monthlyWorkHours,
+    monthlyAfterHours,
     taskWeightScore: null,
     monthlySavedHours,
     status,
