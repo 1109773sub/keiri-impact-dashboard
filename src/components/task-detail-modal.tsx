@@ -62,22 +62,15 @@ type FormData = {
   機能分類: string;
   リソース: string;
   メモ: string;
-  before_hours: string;
   after_hours: string;
   monthly_count: string;
 };
 
 function initForm(item: RequestItem): FormData {
-  // before_hours: DB生値 → beforeHoursPerRun の順でフォールバック
-  const beforeHours =
-    item.rawBeforeHours !== null && item.rawBeforeHours !== undefined
-      ? String(item.rawBeforeHours)
-      : item.beforeHoursPerRun !== null && item.beforeHoursPerRun !== undefined
-        ? String(item.beforeHoursPerRun)
-        : "";
   return {
     担当者: item.assignee ?? "",
-    進捗状況: item.progressNote ?? "",
+    // 旧データは自由テキストの場合があるため select の有効値以外は空文字（= 未対応）にマッピング
+    進捗状況: (["対応中", "完了", "保留"].includes(item.progressNote ?? "")) ? (item.progressNote ?? "") : "",
     優先順位: item.priority ?? "",
     開始日: item.startDate ?? "",
     完了日: item.completionDate ?? "",
@@ -86,7 +79,6 @@ function initForm(item: RequestItem): FormData {
     機能分類: item.functionCategory ?? "",
     リソース: item.resources ?? "",
     メモ: item.memo ?? "",
-    before_hours: beforeHours,
     after_hours:
       item.rawAfterHours !== null && item.rawAfterHours !== undefined ? String(item.rawAfterHours) : "",
     monthly_count:
@@ -153,7 +145,6 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
           機能分類: form.機能分類 || null,
           リソース: form.リソース || null,
           メモ: form.メモ || null,
-          before_hours: parseNumeric(form.before_hours),
           after_hours: parseNumeric(form.after_hours),
           monthly_count: parseNumeric(form.monthly_count),
         }),
@@ -387,19 +378,14 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
               <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">
                 時間・実績
               </h4>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <label className={labelClass}>
-                  改善前の時間 (h/回)
-                  <input
-                    type="number"
-                    step="0.25"
-                    min="0"
-                    value={form.before_hours}
-                    onChange={(e) => handleField("before_hours", e.target.value)}
-                    className={inputClass}
-                    placeholder="例: 1.5"
-                  />
-                </label>
+              {/* 改善前時間は依頼票の所要時間から自動取得（読み取り専用） */}
+              {item.beforeHoursPerRun !== null && (
+                <p className="mb-3 text-xs text-slate-500">
+                  改善前の時間 (依頼票より):{" "}
+                  <span className="font-semibold text-slate-700">{item.beforeHoursPerRun}h/回</span>
+                </p>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className={labelClass}>
                   改善後の時間 (h/回)
                   <input
@@ -425,11 +411,11 @@ export function TaskDetailModal({ item, onClose, onSave }: TaskDetailModalProps)
                   />
                 </label>
               </div>
-              {form.before_hours && form.after_hours && form.monthly_count && (
+              {item.beforeHoursPerRun !== null && form.after_hours && form.monthly_count && (
                 <p className="mt-2 text-xs text-blue-600">
                   月間削減時間:{" "}
                   {(
-                    (parseFloat(form.before_hours) - parseFloat(form.after_hours)) *
+                    (item.beforeHoursPerRun - parseFloat(form.after_hours)) *
                     parseFloat(form.monthly_count)
                   ).toFixed(2)}
                   h/月

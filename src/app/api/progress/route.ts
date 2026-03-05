@@ -3,18 +3,20 @@ import type { RowDataPacket } from "mysql2/promise";
 import { getPool, getSchemaName } from "@/lib/db";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 
-const PROGRESS_TABLE = "request_progress_accounting";
+// 進捗管理テーブル: request_progress（request_progress_accounting は使わない）
+const PROGRESS_TABLE = "request_progress";
 const INTAKE_TABLE = "request_intake_accounting";
 const LAMBDA_ARN =
   process.env.KEIRI_LAMBDA_ARN ??
   "arn:aws:lambda:ap-northeast-1:669894032956:function:keiri_dashboard_data";
 
-// フォームフィールド名 → DBカラム名 のマッピング（文字列フィールド）
+// フォームフィールド名 → request_progress カラム名 のマッピング
+// request_progress はフォームと同じ列名を使うため、ほとんど 1:1 対応
 const STRING_FIELD_MAP: Record<string, string> = {
-  担当者: "対応者",
-  進捗状況: "対応状況",
-  優先順位: "優先度",
-  開始日: "対応開始日",
+  担当者: "担当者",
+  進捗状況: "進捗状況",
+  優先順位: "優先順位",
+  開始日: "開始日",
   見込み所要時間: "見込み所要時間",
   方針: "方針",
   機能分類: "機能分類",
@@ -22,19 +24,16 @@ const STRING_FIELD_MAP: Record<string, string> = {
   メモ: "メモ",
 };
 
-// DATE型フィールド（空文字はnullに変換）
 const DATE_FIELD_MAP: Record<string, string> = {
   完了日: "完了日",
 };
 
-// 数値フィールド（parseFloat、NaN はnull）
 const NUMERIC_FIELD_MAP: Record<string, string> = {
-  before_hours: "before_hours",
-  after_hours: "after_hours",
-  monthly_count: "monthly_count",
+  after_hours: "改善後時間",
+  monthly_count: "月間回数",
 };
 
-function buildPayload(bodyObj: Record<string, unknown>, id: number) {
+function buildPayload(bodyObj: Record<string, unknown>) {
   const updateColumns: string[] = [];
   const updateValues: unknown[] = [];
 
@@ -66,7 +65,7 @@ function buildPayload(bodyObj: Record<string, unknown>, id: number) {
     }
   }
 
-  return { id, updateColumns, updateValues };
+  return { updateColumns, updateValues };
 }
 
 /** Amplify SSR Lambda 環境かどうかを判定 */
@@ -86,7 +85,9 @@ async function writeViaLambda(bodyObj: Record<string, unknown>): Promise<NextRes
   try {
     const result = await client.send(command);
     const responsePayload = result.Payload ? Buffer.from(result.Payload).toString("utf-8") : "{}";
-    const parsed = JSON.parse(responsePayload) as { ok?: boolean; error?: string };
+    // Lambda は { statusCode, body, headers } 形式で返すので body を展開して解析
+    const outer = JSON.parse(responsePayload) as { statusCode?: number; body?: string; ok?: boolean; error?: string };
+    const parsed = outer.body ? (JSON.parse(outer.body) as { ok?: boolean; error?: string }) : outer;
     if (parsed.error) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "DB接続がありません" }, { status: 503 });
   }
 
-  const { updateColumns, updateValues } = buildPayload(bodyObj, id as number);
+  const { updateColumns, updateValues } = buildPayload(bodyObj);
   const schema = getSchemaName();
 
   let conn;
@@ -138,9 +139,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    // 既存行の確認（IDはbigint PK、直接比較）
+    // request_progress.ID は longtext なので CAST して比較
     const [existing] = await conn.query<RowDataPacket[]>(
-      `SELECT 1 FROM \`${schema}\`.\`${PROGRESS_TABLE}\` WHERE \`ID\` = ? LIMIT 1`,
+      `SELECT 1 FROM \`${schema}\`.\`${PROGRESS_TABLE}\` WHERE CAST(\`ID\` AS UNSIGNED) = ? LIMIT 1`,
       [id],
     );
 
@@ -151,11 +152,11 @@ export async function POST(request: NextRequest) {
       }
       const setClauses = updateColumns.map((col) => `\`${col}\` = ?`).join(", ");
       await conn.query(
-        `UPDATE \`${schema}\`.\`${PROGRESS_TABLE}\` SET ${setClauses} WHERE \`ID\` = ?`,
+        `UPDATE \`${schema}\`.\`${PROGRESS_TABLE}\` SET ${setClauses} WHERE CAST(\`ID\` AS UNSIGNED) = ?`,
         [...updateValues, id],
       );
     } else {
-      // INSERT: request_intake_accounting から NOT NULL フィールド（ID, 日付, 送信者）をコピー
+      // INSERT: request_intake_accounting から ID, 日付, 送信者 をコピー
       const [intakeRows] = await conn.query<RowDataPacket[]>(
         `SELECT \`ID\`, \`日付\`, \`送信者\` FROM \`${schema}\`.\`${INTAKE_TABLE}\` WHERE \`ID\` = ? LIMIT 1`,
         [id],
@@ -166,7 +167,7 @@ export async function POST(request: NextRequest) {
 
       const intake = intakeRows[0];
       const insertColumns = ["ID", "日付", "送信者", ...updateColumns];
-      const insertValues = [intake["ID"], intake["日付"], intake["送信者"], ...updateValues];
+      const insertValues = [String(intake["ID"]), intake["日付"], intake["送信者"], ...updateValues];
 
       const columnList = insertColumns.map((col) => `\`${col}\``).join(", ");
       const placeholders = insertColumns.map(() => "?").join(", ");

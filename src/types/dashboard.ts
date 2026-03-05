@@ -31,8 +31,7 @@ export type RequestItem = {
   startDate: string | null;
   completionDate: string | null;
   resources: string | null;
-  // フォーム初期値用（request_progress_accounting の生値）
-  rawBeforeHours: number | null;
+  // 改善後時間・月間回数（request_progress の生値）
   rawAfterHours: number | null;
   rawMonthlyCount: number | null;
 };

@@ -4,7 +4,8 @@ import { getSampleDashboardData } from "@/lib/sample-data";
 import type { DashboardData, RequestItem, RequestStatus } from "@/types/dashboard";
 
 const INTAKE_TABLE = "request_intake_accounting";
-const PROGRESS_TABLE = "request_progress_accounting";
+// 進捗管理テーブル: request_progress（request_progress_accounting は使わない）
+const PROGRESS_TABLE = "request_progress";
 
 type DataRow = RowDataPacket & Record<string, unknown>;
 
@@ -168,12 +169,18 @@ function normalizeStatus(
   completedDate: string | null,
   startDate: string | null,
 ): RequestStatus {
-  // 完了: 進捗状況に"完了"を含む OR 完了日が"完了"テキスト
+  // 完了: 進捗状況に"完了"を含む OR 完了日が"完了"テキスト OR 完了日が有効な日付
   if (
     (progress && progress.includes("完了")) ||
-    (completedDate && completedDate.includes("完了"))
+    (completedDate && completedDate.includes("完了")) ||
+    isValidDateString(completedDate)
   ) {
     return "完了";
+  }
+
+  // 対応中: 進捗状況が"対応中"または"進行"を含む
+  if (progress && (progress === "対応中" || progress.includes("進行"))) {
+    return "対応中";
   }
 
   // 対応中: 開始日が有効な値として設定されている
@@ -181,9 +188,9 @@ function normalizeStatus(
     return "対応中";
   }
 
-  // 進捗状況に"進行中"を含む
-  if (progress && progress.includes("進行")) {
-    return "対応中";
+  // 保留
+  if (progress === "保留") {
+    return "保留";
   }
 
   return "未対応";
@@ -260,22 +267,21 @@ async function fetchProgressRows(pool: Pool, schema: string): Promise<DataRow[]>
       i.\`作業頻度２\`,
       i.\`所要時間\`,
       i.\`備考\`,
-      p.\`対応者\` AS \`担当者\`,
-      p.\`対応状況\` AS \`進捗状況\`,
-      p.\`優先度\` AS \`優先順位\`,
-      p.\`対応開始日\` AS \`開始日\`,
+      p.\`担当者\`,
+      p.\`進捗状況\`,
+      p.\`優先順位\`,
+      p.\`開始日\`,
       p.\`完了日\`,
       p.\`見込み所要時間\`,
       p.\`方針\`,
       p.\`機能分類\`,
       p.\`メモ\`,
       p.\`リソース\`,
-      p.\`before_hours\`,
-      p.\`after_hours\`,
-      p.\`monthly_count\`
+      p.\`改善後時間\`,
+      p.\`月間回数\`
     FROM ${sq}.${quoteIdentifier(INTAKE_TABLE)} i
     LEFT JOIN ${sq}.${quoteIdentifier(PROGRESS_TABLE)} p
-      ON p.\`ID\` = i.\`ID\`
+      ON CAST(p.\`ID\` AS UNSIGNED) = i.\`ID\`
     ORDER BY i.\`ID\` DESC
     LIMIT ?
   `;
@@ -338,17 +344,12 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
   const freq2 = textValue(row["作業頻度２"]);
   const estimatedMonthlyCount = estimateMonthlyCount(freq1, freq2);
 
-  // request_progress_accounting の before_hours / after_hours / monthly_count を優先使用
-  const progressBeforeHours = numberValue(row["before_hours"]);
-  const progressAfterHours = numberValue(row["after_hours"]);
-  const progressMonthlyCount = numberValue(row["monthly_count"]);
-
-  const parsedBeforeHours = parseHours(textValue(row["所要時間"]));
-  // 優先順位: progressBeforeHours → impact.beforeHours → parsedBeforeHours
-  const beforeHoursPerRun = progressBeforeHours ?? impact?.beforeHours ?? parsedBeforeHours;
-  // 優先順位: progressAfterHours → impact.afterHours → null
+  // 改善前時間は request_intake_accounting.所要時間 から直接パース
+  const beforeHoursPerRun = parseHours(textValue(row["所要時間"]));
+  // 改善後時間・月間回数は request_progress から取得
+  const progressAfterHours = numberValue(row["改善後時間"]);
+  const progressMonthlyCount = numberValue(row["月間回数"]);
   const afterHoursPerRun = progressAfterHours ?? impact?.afterHours ?? null;
-  // 優先順位: progressMonthlyCount(>0) → impact.monthlyCount(>0) → estimatedMonthlyCount
   const monthlyCount =
     (progressMonthlyCount !== null && progressMonthlyCount > 0)
       ? progressMonthlyCount
@@ -401,7 +402,6 @@ function buildRequestItem(row: DataRow, impact?: ImpactData): RequestItem | null
     startDate: rawStartDate,
     completionDate: rawCompletionDate,
     resources: textValue(row["リソース"]),
-    rawBeforeHours: progressBeforeHours,
     rawAfterHours: progressAfterHours,
     rawMonthlyCount: progressMonthlyCount,
   };

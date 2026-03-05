@@ -10,5 +10,9 @@
 - 依頼内容がスキル説明に一致する場合は該当スキルを優先して使う。
 
 ## 実装メモ
-- データソースは `keiri.request_intake_accounting` を基準にする。
+- データソース（読み取り）: `keiri.request_intake_accounting`
+- **進捗管理（書き込み先）: `keiri.request_progress`**（ID=longtext）
+  - `keiri.request_progress_accounting` は **絶対に使わない**（列名・型が異なる別テーブル）
+  - JOIN: `LEFT JOIN request_progress p ON CAST(p.ID AS UNSIGNED) = i.ID`
+  - 列名はフォームと同じ（担当者・進捗状況・優先順位・開始日・完了日 etc.）
 - 改善後時間は `request_impact_accounting` を優先し、未整備時は未計測として扱う。
