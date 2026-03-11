@@ -1,0 +1,14 @@
+{
+  "auth": {
+    "user_pool_id": "ap-northeast-1_DK6EOuSIz",
+    "aws_region": "ap-northeast-1",
+    "user_pool_client_id": "2nc3r9003hv49r2ebscpqo7kfd",
+    "mfa_configuration": "REQUIRED",
+    "mfa_methods": ["TOTP"],
+    "standard_required_attributes": ["email"],
+    "username_attributes": ["email"],
+    "user_verification_types": ["email"],
+    "unauthenticated_identities_enabled": false
+  },
+  "version": "1.3"
+}

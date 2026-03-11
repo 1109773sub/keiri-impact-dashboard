@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
 import { getPool, getSchemaName } from "@/lib/db";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
+import { writeAccessLog } from "@/lib/dynamodb";
 
 // 進捗管理テーブル: request_progress（request_progress_accounting は使わない）
 const PROGRESS_TABLE = "request_progress";
@@ -177,6 +178,9 @@ export async function POST(request: NextRequest) {
         insertValues,
       );
     }
+
+    // ログ記録（失敗しても無視）
+    writeAccessLog({ event_type: "progress_update", detail: { id } }).catch(() => {});
 
     return NextResponse.json({ ok: true });
   } finally {

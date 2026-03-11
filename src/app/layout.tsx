@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import "./globals.css";
+import ConfigureAmplify from "@/components/ConfigureAmplify";
+import AwsAuthenticator from "@/components/AwsAuthenticator";
+import GroupGate from "@/components/GroupGate";
+
+const ALLOWED_GROUPS = ["ADMIN", "MEMBER_ACCOUNTING", "EDITOR_ACCOUNTING"];
 
 const notoSansJp = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
@@ -26,7 +31,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={`${notoSansJp.variable} ${notoSerifJp.variable} antialiased`}>{children}</body>
+      <body className={`${notoSansJp.variable} ${notoSerifJp.variable} antialiased`}>
+          <ConfigureAmplify />
+          <AwsAuthenticator>
+            <GroupGate requiredGroups={ALLOWED_GROUPS}>
+              {children}
+            </GroupGate>
+          </AwsAuthenticator>
+        </body>
     </html>
   );
 }
