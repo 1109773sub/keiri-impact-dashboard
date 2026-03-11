@@ -500,11 +500,17 @@ function buildDashboardData(requests: RequestItem[], sourceMessage: string): Das
 }
 
 async function getDashboardDataViaLambda(): Promise<DashboardData | null> {
-  // Amplify SSRランタイムには環境変数が届かないためARNをデフォルト値として持つ
-  const functionName =
+  // Amplify SSRランタイムでは環境変数が届かないためARNを既定値として持つ。
+  // ただしローカル開発では直接DB接続を優先し、Lambda呼び出しは行わない。
+  const explicitFunctionName =
     process.env.KEIRI_DATA_LAMBDA_ARN ||
-    process.env.KEIRI_DATA_LAMBDA_NAME ||
-    "arn:aws:lambda:ap-northeast-1:669894032956:function:keiri_dashboard_data";
+    process.env.KEIRI_DATA_LAMBDA_NAME;
+  const isLambdaRuntime = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+  const functionName =
+    explicitFunctionName ||
+    (isLambdaRuntime
+      ? "arn:aws:lambda:ap-northeast-1:669894032956:function:keiri_dashboard_data"
+      : "");
   if (!functionName) return null;
 
   try {
