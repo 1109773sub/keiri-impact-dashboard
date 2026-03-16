@@ -10,10 +10,11 @@ interface GroupGateProps {
 }
 
 export default function GroupGate({ requiredGroups, children }: GroupGateProps) {
-  const { authStatus, route, user } = useAuthenticator((context) => [
+  const { authStatus, route, user, signOut } = useAuthenticator((context) => [
     context.authStatus,
     context.route,
     context.user,
+    context.signOut,
   ]);
   const isAuthenticated = authStatus === 'authenticated' || route === 'authenticated';
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
@@ -74,7 +75,15 @@ export default function GroupGate({ requiredGroups, children }: GroupGateProps) 
   if (authError) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-red-500">{authError}</p>
+        <div className="text-center space-y-4">
+          <p className="text-red-500">{authError}</p>
+          <button
+            onClick={() => signOut()}
+            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm text-gray-700"
+          >
+            ログアウト
+          </button>
+        </div>
       </div>
     );
   }
@@ -82,7 +91,15 @@ export default function GroupGate({ requiredGroups, children }: GroupGateProps) 
   if (!isAuthorized) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-red-500">アクセス権限がありません</p>
+        <div className="text-center space-y-4">
+          <p className="text-red-500">アクセス権限がありません</p>
+          <button
+            onClick={() => signOut()}
+            className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm text-gray-700"
+          >
+            ログアウト
+          </button>
+        </div>
       </div>
     );
   }
