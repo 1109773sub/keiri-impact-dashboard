@@ -5,6 +5,7 @@ import { CompletedHighlights } from "@/components/completed-highlights";
 import { SolutionCatalog } from "@/components/solution-catalog";
 import { MonthlyTrend } from "@/components/monthly-trend";
 import { getDashboardData } from "@/lib/dashboard-data";
+import LogoutButton from "@/components/LogoutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,10 @@ export default async function Home() {
 
       {/* ヘッダー */}
       <header className="dashboard-entry rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-        <p className="text-xs font-semibold tracking-[0.14em] text-blue-600">KEIRI IMPACT DASHBOARD</p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold tracking-[0.14em] text-blue-600">KEIRI IMPACT DASHBOARD</p>
+          <LogoutButton />
+        </div>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
           業務改善 ナレッジダッシュボード
         </h1>

@@ -11,10 +11,11 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 export default function HistoryPage() {
-  const { authStatus, route, user } = useAuthenticator((context) => [
+  const { authStatus, route, user, signOut } = useAuthenticator((context) => [
     context.authStatus,
     context.route,
     context.user,
+    context.signOut,
   ]);
   const isAuthenticated = authStatus === 'authenticated' || route === 'authenticated';
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
@@ -89,7 +90,15 @@ export default function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">アクセス履歴</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">アクセス履歴</h1>
+        <button
+          onClick={() => signOut()}
+          className="rounded px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+        >
+          ログアウト
+        </button>
+      </div>
 
       {fetchError && (
         <p className="mb-4 text-red-500">{fetchError}</p>
